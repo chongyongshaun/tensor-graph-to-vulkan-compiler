@@ -1,9 +1,9 @@
 # TGVC top-level build.
 #
-# Scope of this file: stand up the C++ build and the CTest harness so every later
-# ticket can land a failing test before its implementation. The full source layout,
-# MLIR integration, dependency policy and CI wiring are completed by TF-006, TF-007
-# and TF-009.
+# Layout: include/TGVC holds public headers, lib/ the compiler libraries, runtime/
+# the execution side that ships with a package, tools/ the command-line driver, and
+# tests/ every suite CTest runs. Compiler, runtime, tool and test targets stay
+# separate on purpose: a package must be executable with no compiler present.
 cmake_minimum_required(VERSION 3.28)
 
 project(TGVC
@@ -15,6 +15,11 @@ project(TGVC
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Editors and clang-tidy read this file; it is git-ignored and never installed.
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+include(GNUInstallDirs)
 
 if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
   set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
@@ -45,8 +50,22 @@ if(TGVC_ENABLE_SANITIZERS)
   )
 endif()
 
+add_subdirectory(lib/Support)
+add_subdirectory(runtime)
+add_subdirectory(tools)
+
 include(CTest) # defines BUILD_TESTING and enables `ctest`
 if(BUILD_TESTING)
   include(cmake/Dependencies.cmake)
   add_subdirectory(tests)
 endif()
+
+# Installing to a staging prefix is part of the build contract: `cmake --install
+# build --prefix /tmp/stage` has to produce a runnable tgvc plus the public headers.
+install(TARGETS tgvc
+  RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+)
+install(TARGETS tgvc_support tgvc_runtime
+  ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+  FILE_SET HEADERS DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+)
