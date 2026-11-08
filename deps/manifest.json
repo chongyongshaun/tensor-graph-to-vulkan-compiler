@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "manifest_version": "1.0.0",
+  "owner": "TF-007",
+  "policy": {
+    "pinning": "Every build dependency is pinned to an exact version; every downloaded archive is pinned by SHA-256.",
+    "upgrade": "A version change is a change to this file, reviewed with the commit that needs it.",
+    "licences": "Every entry carries its licence; see docs/PROVENANCE.md for the acceptance rules."
+  },
+  "tools": [
+    {
+      "name": "cmake",
+      "role": "configure and build",
+      "status": "required",
+      "command": "cmake",
+      "version_args": ["--version"],
+      "minimum": "3.28",
+      "install_hint": "https://cmake.org/download/ (Ubuntu: sudo apt install cmake or pip install cmake)"
+    },
+    {
+      "name": "c++ compiler",
+      "role": "compile C++20",
+      "status": "required",
+      "command": "g++",
+      "version_args": ["--version"],
+      "minimum": "13.0",
+      "install_hint": "sudo apt install g++-13 (or any compiler with full C++20 support)"
+    },
+    {
+      "name": "ninja",
+      "role": "build generator",
+      "status": "required",
+      "command": "ninja",
+      "version_args": ["--version"],
+      "minimum": "1.11",
+      "install_hint": "pip install ninja (or sudo apt install ninja-build)"
+    },
+    {
+      "name": "python3",
+      "role": "bootstrap script, oracles, Python test layer",
+      "status": "required",
+      "command": "python3",
+      "version_args": ["--version"],
+      "minimum": "3.10",
+      "install_hint": "sudo apt install python3"
+    },
+    {
+      "name": "clang++",
+      "role": "second compiler, sanitizer CI leg",
+      "status": "optional",
+      "command": "clang++",
+      "version_args": ["--version"],
+      "minimum": "17.0",
+      "install_hint": "sudo apt install clang-17"
+    },
+    {
+      "name": "clang-format",
+      "role": "formatting gate",
+      "status": "optional",
+      "command": "clang-format",
+      "version_args": ["--version"],
+      "minimum": "17.0",
+      "install_hint": "pip install clang-format (or sudo apt install clang-format-17)"
+    },
+    {
+      "name": "pytest",
+      "role": "Python test layer",
+      "status": "optional",
+      "command": "pytest",
+      "version_args": ["--version"],
+      "minimum": "8.0",
+      "install_hint": "python3 -m venv .venv && .venv/bin/pip install pytest"
+    },
+    {
+      "name": "lit",
+      "role": "MLIR-style behavioural test layer",
+      "status": "optional",
+      "command": "lit",
+      "version_args": ["--version"],
+      "minimum": "18.0",
+      "install_hint": "pip install lit"
+    }
+  ],
+  "libraries": [
+    {
+      "name": "googletest",
+      "version": "1.15.2",
+      "url": "https://github.com/google/googletest/archive/refs/tags/v1.15.2.tar.gz",
+      "sha256": "7b42b4d6ed48810c5362c265a17faebe90dc2373c885e5216439d37927f02926",
+      "license": "BSD-3-Clause",
+      "obtained": "FetchContent at configure time (cmake/Dependencies.cmake)",
+      "used_for": "C++ unit tests"
+    },
+    {
+      "name": "nlohmann-json",
+      "version": "3.11.3",
+      "url": "https://github.com/nlohmann/json/archive/refs/tags/v3.11.3.tar.gz",
+      "sha256": "0d8ef5af7f9794e3263480193c491549b2ba6cc74bb018906202ada498a79406",
+      "license": "MIT",
+      "obtained": "FetchContent at configure time (cmake/Dependencies.cmake)",
+      "used_for": "schema and fixture parsing"
+    }
+  ],
+  "planned": [
+    {
+      "name": "LLVM/MLIR",
+      "version": "pinned commit at introduction",
+      "gate": "M2 (TF-012)",
+      "reason": "The dialect targets one MLIR release; the exact commit is chosen when the dialect is created and then frozen here (risk R01)."
+    },
+    {
+      "name": "Vulkan SDK, spirv-tools, glslang",
+      "version": "pinned at introduction",
+      "gate": "M2",
+      "reason": "Validation and assembly tools for the first vertical slice (ADR 0004)."
+    },
+    {
+      "name": "ONNX",
+      "version": "pinned at introduction",
+      "gate": "M3",
+      "reason": "Importer adapter only; the canonical frontend is the JSON schema (ADR 0003)."
+    }
+  ]
+}
