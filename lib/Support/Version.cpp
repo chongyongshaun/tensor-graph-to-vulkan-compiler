@@ -13,12 +13,22 @@ constexpr bool isDigit(char character) { return character >= '0' && character <=
 
 std::optional<Version> parseVersion(std::string_view text) noexcept {
   std::array<int, 3> fields{};
-  std::size_t field = 0;
   std::size_t fieldStart = 0;
 
-  while (field < fields.size()) {
+  for (std::size_t index = 0; index < fields.size(); ++index) {
+    if (fieldStart > text.size()) {
+      return std::nullopt; // fewer than three fields, e.g. "1.2"
+    }
+    const bool isLastField = index + 1 == fields.size();
     const std::size_t dot = text.find('.', fieldStart);
-    const std::size_t fieldEnd = dot == std::string_view::npos ? text.size() : dot;
+
+    // Exactly three fields: a dot in the last field means trailing text such as
+    // "1.2.3.4", and a missing dot before it means too few fields.
+    if (isLastField ? dot != std::string_view::npos : dot == std::string_view::npos) {
+      return std::nullopt;
+    }
+
+    const std::size_t fieldEnd = isLastField ? text.size() : dot;
     if (fieldEnd == fieldStart) {
       return std::nullopt; // empty field, e.g. "1..2" or a trailing dot
     }
@@ -37,17 +47,11 @@ std::optional<Version> parseVersion(std::string_view text) noexcept {
     if (error != std::errc{} || stop != last) {
       return std::nullopt;
     }
-    fields[field++] = value;
 
-    if (dot == std::string_view::npos) {
-      break;
-    }
-    fieldStart = dot + 1;
+    fields[index] = value;
+    fieldStart = fieldEnd + 1;
   }
 
-  if (field != fields.size()) {
-    return std::nullopt;
-  }
   return Version{fields[0], fields[1], fields[2]};
 }
 

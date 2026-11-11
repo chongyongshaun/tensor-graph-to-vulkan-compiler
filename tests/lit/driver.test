@@ -1,0 +1,12 @@
+# The driver describes itself on exactly one line, with a semantic version.
+# RUN: %tgvc --version | grep -E "^TGVC [0-9]+\.[0-9]+\.[0-9]+$"
+
+# The usage text names the four verbs fixed by docs/ARCHITECTURE.md section 11.
+# RUN: %tgvc --help | grep -F "compile   Compile a JSON graph into a package"
+# RUN: %tgvc --help | grep -F "run       Execute a package on a Vulkan device"
+# RUN: %tgvc --help | grep -F "inspect   Print the plan, target profile and memory layout of a package"
+# RUN: %tgvc --help | grep -F "verify    Check a graph or package without executing it"
+
+# An unknown option is a usage error, not a crash. The exact exit status is
+# pinned by the Python layer, which can compare numbers directly.
+# RUN: not %tgvc --definitely-not-an-option
