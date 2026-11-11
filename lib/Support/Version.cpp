@@ -7,7 +7,9 @@
 namespace tgvc::support {
 namespace {
 
-constexpr bool isDigit(char character) { return character >= '0' && character <= '9'; }
+constexpr bool isDigit(char character) {
+  return character >= '0' && character <= '9';
+}
 
 } // namespace
 
@@ -60,8 +62,12 @@ std::string toString(Version version) {
          std::to_string(version.patch);
 }
 
-std::string_view projectName() noexcept { return "TGVC"; }
+std::string_view projectName() noexcept {
+  return "TGVC";
+}
 
-std::string versionString() { return std::string{projectName()} + " " + toString(kVersion); }
+std::string versionString() {
+  return std::string{projectName()} + " " + toString(kVersion);
+}
 
 } // namespace tgvc::support

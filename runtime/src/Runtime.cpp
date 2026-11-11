@@ -2,6 +2,8 @@
 
 namespace tgvc::runtime {
 
-BackendInfo backendInfo() { return BackendInfo{"vulkan", 1, 2}; }
+BackendInfo backendInfo() {
+  return BackendInfo{"vulkan", 1, 2};
+}
 
 } // namespace tgvc::runtime

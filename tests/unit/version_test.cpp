@@ -21,7 +21,9 @@ using tgvc::support::toString;
 using tgvc::support::Version;
 using tgvc::support::versionString;
 
-std::string expectedVersion() { return TGVC_EXPECTED_VERSION; }
+std::string expectedVersion() {
+  return TGVC_EXPECTED_VERSION;
+}
 
 TEST(VersionTest, HeaderVersionMatchesTheBuild) {
   // TGVC_EXPECTED_VERSION is defined by CMake from project(TGVC VERSION ...), so a
@@ -29,7 +31,9 @@ TEST(VersionTest, HeaderVersionMatchesTheBuild) {
   EXPECT_EQ(toString(kVersion), expectedVersion());
 }
 
-TEST(VersionTest, ProjectNameIsStable) { EXPECT_EQ(projectName(), "TGVC"); }
+TEST(VersionTest, ProjectNameIsStable) {
+  EXPECT_EQ(projectName(), "TGVC");
+}
 
 TEST(VersionTest, VersionStringIsProductAndVersion) {
   EXPECT_EQ(versionString(), std::string{projectName()} + " " + expectedVersion());
@@ -53,9 +57,20 @@ TEST(VersionTest, ParseRoundTripsThroughToString) {
 
 TEST(VersionTest, ParseRejectsMalformedText) {
   for (const std::string_view text : {
-           "",          "1",          "1.2",        "1.2.3.4",   "1.2.",
-           ".1.2",      "1..2",       "1.2.x",      "v1.2.3",    " 1.2.3",
-           "1.2.3 ",    "1.2.3-rc1",  "1.2.3+build", "-1.2.3",
+           "",
+           "1",
+           "1.2",
+           "1.2.3.4",
+           "1.2.",
+           ".1.2",
+           "1..2",
+           "1.2.x",
+           "v1.2.3",
+           " 1.2.3",
+           "1.2.3 ",
+           "1.2.3-rc1",
+           "1.2.3+build",
+           "-1.2.3",
        }) {
     SCOPED_TRACE(std::string{text});
     EXPECT_FALSE(parseVersion(text).has_value()) << "accepted '" << text << "'";

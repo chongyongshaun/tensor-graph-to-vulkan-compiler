@@ -21,13 +21,13 @@ namespace {
 constexpr char kTableRelativePath[] = "schemas/tgvc-operators-v1.json";
 constexpr char kScopeRelativePath[] = "docs/SCOPE.md";
 
-const std::vector<std::string> kCoreOperators = {
-    "Constant", "Add", "Mul", "ReLU", "MatMul", "Reshape", "Transpose"};
+const std::vector<std::string> kCoreOperators = {"Constant", "Add",     "Mul",      "ReLU",
+                                                 "MatMul",   "Reshape", "Transpose"};
 const std::vector<std::string> kElementwiseBinary = {"Add", "Mul"};
-const std::vector<std::string> kMandatedNonGoals = {"dynamic_shapes", "control_flow", "training",
-                                                    "full_onnx",      "graphics",     "proprietary_targets"};
-const std::vector<std::string> kRejectionReasons = {"unsupported_operator", "unsupported_dtype",
-                                                    "unsupported_rank",     "dynamic_dimension",
+const std::vector<std::string> kMandatedNonGoals = {
+    "dynamic_shapes", "control_flow", "training", "full_onnx", "graphics", "proprietary_targets"};
+const std::vector<std::string> kRejectionReasons = {"unsupported_operator",  "unsupported_dtype",
+                                                    "unsupported_rank",      "dynamic_dimension",
                                                     "unsupported_attribute", "malformed_graph"};
 
 std::string SourcePath(const std::string& relative) {
@@ -87,8 +87,8 @@ std::vector<std::string> StringList(const nlohmann::json& value) {
 // Test-local reference policy for the four mandated negative cases: unsupported
 // operator, dynamic dimension, unsupported rank and unsupported element type.
 // Returns the rejection category, or an empty string when the node is accepted.
-std::string Classify(const nlohmann::json& matrix, const std::string& op_name, const std::string& dtype,
-                     const std::vector<nlohmann::json>& shape) {
+std::string Classify(const nlohmann::json& matrix, const std::string& op_name,
+                     const std::string& dtype, const std::vector<nlohmann::json>& shape) {
   bool known_operator = false;
   for (const auto& entry : Child(matrix, "operators")) {
     if (entry.value("name", "") == op_name) {
@@ -100,7 +100,8 @@ std::string Classify(const nlohmann::json& matrix, const std::string& op_name, c
     return "unsupported_operator";
   }
   const auto supported_dtypes = StringList(Child(Child(matrix, "dtypes"), "supported"));
-  if (std::find(supported_dtypes.begin(), supported_dtypes.end(), dtype) == supported_dtypes.end()) {
+  if (std::find(supported_dtypes.begin(), supported_dtypes.end(), dtype) ==
+      supported_dtypes.end()) {
     return "unsupported_dtype";
   }
   for (const auto& dim : shape) {
@@ -189,7 +190,7 @@ std::vector<ScopeRow> ScopeRows(const std::string& scope_text) {
     }
     const std::string name = BacktickedToken(cells[0]);
     if (name.empty()) {
-      continue;  // header and separator rows do not carry a backticked name
+      continue; // header and separator rows do not carry a backticked name
     }
     rows.push_back({name, cells[1], cells[2], cells[3], cells[4], cells[5]});
   }
@@ -197,7 +198,7 @@ std::vector<ScopeRow> ScopeRows(const std::string& scope_text) {
 }
 
 class MatrixTest : public ::testing::Test {
- protected:
+protected:
   void SetUp() override {
     matrix_ = LoadJson(kTableRelativePath);
     operators_ = Child(matrix_, "operators").is_array() ? Child(matrix_, "operators")
@@ -247,10 +248,9 @@ TEST_F(MatrixTest, DeclaresExactlyTheSevenCoreOperators) {
 
 TEST_F(MatrixTest, EveryOperatorRecordIsComplete) {
   ASSERT_FALSE(matrix_.empty()) << "capability table is missing";
-  const std::vector<std::string> required_keys = {"name",           "category",  "status",
-                                                  "arity",          "shape_rule", "rank_rule",
-                                                  "dtype_rule",     "attributes", "constraints",
-                                                  "rejected_when"};
+  const std::vector<std::string> required_keys = {
+      "name",      "category",   "status",     "arity",       "shape_rule",
+      "rank_rule", "dtype_rule", "attributes", "constraints", "rejected_when"};
   for (const auto& entry : operators_) {
     const std::string name = entry.value("name", "");
     for (const auto& key : required_keys) {
@@ -269,7 +269,8 @@ TEST_F(MatrixTest, ElementwiseOperatorsRejectBroadcasting) {
     EXPECT_EQ("identical_shapes_only", entry.value("shape_rule", "")) << name;
     EXPECT_EQ("rejected", constraints.value("broadcasting", "")) << name;
     const auto rejected_when = StringList(Child(entry, "rejected_when"));
-    EXPECT_NE(rejected_when.end(), std::find(rejected_when.begin(), rejected_when.end(), "broadcast_required"))
+    EXPECT_NE(rejected_when.end(),
+              std::find(rejected_when.begin(), rejected_when.end(), "broadcast_required"))
         << name;
   }
   EXPECT_EQ("rejected", Child(matrix_, "elementwise_policy").value("broadcasting", ""));
@@ -367,7 +368,8 @@ TEST_F(MatrixTest, RejectionTaxonomyCoversEveryReasonOnce) {
   std::sort(sorted_expected.begin(), sorted_expected.end());
   EXPECT_EQ(sorted_expected, sorted_reasons);
   auto unique_reasons = sorted_reasons;
-  unique_reasons.erase(std::unique(unique_reasons.begin(), unique_reasons.end()), unique_reasons.end());
+  unique_reasons.erase(std::unique(unique_reasons.begin(), unique_reasons.end()),
+                       unique_reasons.end());
   EXPECT_EQ(unique_reasons.size(), sorted_reasons.size());
 }
 
@@ -425,5 +427,5 @@ TEST_F(MatrixTest, ScopeDocumentRecordsTheReproducibleCheck) {
   EXPECT_NE(std::string::npos, scope_text_.find(check)) << check;
 }
 
-}  // namespace
-}  // namespace tgvc::scope
+} // namespace
+} // namespace tgvc::scope
