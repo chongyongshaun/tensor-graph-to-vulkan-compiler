@@ -26,6 +26,7 @@ set_tests_properties(build.cli_rejects_unknown_option PROPERTIES WILL_FAIL TRUE)
 add_subdirectory(smoke)
 add_subdirectory(scope)
 add_subdirectory(unit)
+add_subdirectory(fixtures)
 
 # lit layer: behavioural tests of what the driver prints and exits with. The
 # layer is optional so a machine without lit still builds and tests; the suite

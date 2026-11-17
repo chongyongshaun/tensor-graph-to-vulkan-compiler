@@ -1,0 +1,10 @@
+{
+  "schema_version": "1.0.0",
+  "policy": "Every fixture whose contents are generated must record the seed that produced it. The value here must match the seed field inside the fixture, so a failing case can be replayed without asking the author.",
+  "fixtures": {
+    "add_2x2.json": {
+      "randomized": true,
+      "seed": 20260101
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "seed": 20260101,
+  "name": "add_2x2",
+  "inputs": {
+    "a": { "shape": [2, 2], "dtype": "float32" },
+    "b": { "shape": [2, 2], "dtype": "float32" }
+  },
+  "ops": [
+    { "op": "Add", "inputs": ["a", "b"], "output": "sum" }
+  ],
+  "outputs": ["sum"]
+}
