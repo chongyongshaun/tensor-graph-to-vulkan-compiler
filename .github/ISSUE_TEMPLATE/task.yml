@@ -1,0 +1,47 @@
+name: Task
+description: A unit of work with acceptance criteria and evidence.
+labels: ["task"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What is true after this task that is not true now?
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: Checkable statements. "Works" is not a criterion; "rejects a rank-5 tensor with unsupported_rank" is.
+      value: |
+        - [ ] 
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: red
+    attributes:
+      label: Failing test first
+      description: The test written before the implementation, and the exact output of its first run.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Commands run and their results, pasted rather than summarised.
+      render: bash
+      placeholder: |
+        ctest --test-dir build -R tgvc. --output-on-failure
+        scripts/presubmit.sh
+    validations:
+      required: true
+  - type: input
+    id: blocked_by
+    attributes:
+      label: Blocked by
+      description: Ticket keys that must be done first. Empty means ready.
+    validations:
+      required: false

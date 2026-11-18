@@ -1,0 +1,58 @@
+name: Bug report
+description: Something behaves differently from the specification.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A bug report is only actionable if it can be reproduced. Fill every field
+        you can; leave a field empty rather than guessing.
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happens
+      description: One or two sentences. What did you do, what did you expect, what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction
+      description: The exact commands, starting from a clean checkout.
+      render: bash
+      placeholder: |
+        cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+        cmake --build build -j
+        ctest --test-dir build -R scope --output-on-failure
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+      description: What the specification says should happen. Cite the document or schema, not memory.
+    validations:
+      required: true
+  - type: input
+    id: revision
+    attributes:
+      label: Revision
+      description: Output of `git rev-parse --short HEAD`.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, compiler, CMake, and whether MLIR, Vulkan or lit are present.
+      placeholder: Ubuntu 24.04, g++ 13.3.0, cmake 3.28.3, no MLIR, lavapipe 1.3.275
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output
+      description: The failing output, unedited. A trimmed log hides the line that matters.
+      render: text
+    validations:
+      required: false
