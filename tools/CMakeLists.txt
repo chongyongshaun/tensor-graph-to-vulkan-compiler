@@ -2,3 +2,9 @@
 # libraries but nothing links them, so a broken tool cannot break the runtime.
 
 add_subdirectory(tgvc)
+
+if(TGVC_HAVE_MLIR)
+  # tgvc-opt loads, verifies and prints TGVC IR. It exists only with MLIR, like
+  # the dialect it exercises.
+  add_subdirectory(tgvc-opt)
+endif()

@@ -51,6 +51,12 @@ if(TGVC_ENABLE_SANITIZERS)
 endif()
 
 add_subdirectory(lib/Support)
+
+include(cmake/MLIR.cmake)
+if(TGVC_HAVE_MLIR)
+  add_subdirectory(lib/Dialect)
+endif()
+
 add_subdirectory(runtime)
 add_subdirectory(tools)
 
@@ -65,6 +71,11 @@ endif()
 install(TARGETS tgvc
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+if(TGVC_HAVE_MLIR)
+  install(TARGETS tgvc-opt
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+  )
+endif()
 install(TARGETS tgvc_support tgvc_runtime
   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
   FILE_SET HEADERS DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
