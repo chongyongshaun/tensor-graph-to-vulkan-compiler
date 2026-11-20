@@ -54,6 +54,6 @@ inline void ExpectGolden(std::string_view name, std::string_view actual) {
       << "\nrun scripts/update_goldens.sh and review the diff before committing";
 }
 
-}  // namespace tgvc::test::golden
+} // namespace tgvc::test::golden
 
-#endif  // TGVC_TESTS_SUPPORT_GOLDEN_H
+#endif // TGVC_TESTS_SUPPORT_GOLDEN_H

@@ -1,6 +1,7 @@
 #include "TGVC/Dialect/TGVC.h"
 
 #include "TGVC/Dialect/TGVCAttrs.h"
+#include "TGVC/Dialect/TGVCOps.h"
 #include "TGVC/Dialect/TGVCTypes.h"
 
 #include "mlir/IR/DialectImplementation.h"
@@ -13,11 +14,16 @@ TGVCDialect::TGVCDialect(mlir::MLIRContext* context)
     : Dialect(getDialectNamespace(), context, mlir::TypeID::get<TGVCDialect>()) {
   registerTypes();
   registerAttributes();
+  addOperations<ConstantOp, AddOp, MulOp, ReluOp>();
 }
 
-void TGVCDialect::registerTypes() { addTypes<TensorType>(); }
+void TGVCDialect::registerTypes() {
+  addTypes<TensorType>();
+}
 
-void TGVCDialect::registerAttributes() { addAttributes<LayoutAttr>(); }
+void TGVCDialect::registerAttributes() {
+  addAttributes<LayoutAttr>();
+}
 
 mlir::Type TGVCDialect::parseType(mlir::DialectAsmParser& parser) const {
   if (mlir::failed(parser.parseKeyword("tensor"))) {
@@ -45,8 +51,7 @@ mlir::Type TGVCDialect::parseType(mlir::DialectAsmParser& parser) const {
 
   if (shape.empty() || shape.size() > static_cast<std::size_t>(TensorType::kMaxRank)) {
     parser.emitError(parser.getNameLoc())
-        << "expected a rank between 1 and " << TensorType::kMaxRank << ", got "
-        << shape.size();
+        << "expected a rank between 1 and " << TensorType::kMaxRank << ", got " << shape.size();
     return {};
   }
   for (const int64_t dimension : shape) {
@@ -64,9 +69,8 @@ mlir::Type TGVCDialect::parseType(mlir::DialectAsmParser& parser) const {
     return {};
   }
   if (!elementType.isF32()) {
-    parser.emitError(parser.getNameLoc())
-        << "expected element type f32, got " << elementType
-        << " (float32 is the only supported dtype)";
+    parser.emitError(parser.getNameLoc()) << "expected element type f32, got " << elementType
+                                          << " (float32 is the only supported dtype)";
     return {};
   }
 
@@ -118,4 +122,4 @@ void TGVCDialect::printAttribute(mlir::Attribute attribute,
   llvm::report_fatal_error("unexpected tgvc attribute");
 }
 
-}  // namespace tgvc
+} // namespace tgvc

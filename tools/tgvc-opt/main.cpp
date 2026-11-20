@@ -17,8 +17,7 @@
 
 namespace {
 
-llvm::cl::opt<std::string> inputFilename(llvm::cl::Positional,
-                                         llvm::cl::desc("<input file>"),
+llvm::cl::opt<std::string> inputFilename(llvm::cl::Positional, llvm::cl::desc("<input file>"),
                                          llvm::cl::init("-"));
 
 llvm::cl::opt<bool> allowUnregisteredDialects(
@@ -26,7 +25,7 @@ llvm::cl::opt<bool> allowUnregisteredDialects(
     llvm::cl::desc("Allow operations from dialects this tool does not know about"),
     llvm::cl::init(false));
 
-}  // namespace
+} // namespace
 
 int main(int argc, char** argv) {
   llvm::InitLLVM init(argc, argv);
@@ -43,8 +42,7 @@ int main(int argc, char** argv) {
     return 2;
   }
 
-  auto module =
-      mlir::parseSourceFile<mlir::ModuleOp>(inputFilename.getValue(), &context);
+  auto module = mlir::parseSourceFile<mlir::ModuleOp>(inputFilename.getValue(), &context);
   if (!module) {
     llvm::errs() << "tgvc-opt: could not parse " << inputFilename << '\n';
     return 1;

@@ -2,12 +2,12 @@
 #include "TGVC/Dialect/TGVCAttrs.h"
 #include "TGVC/Dialect/TGVCTypes.h"
 
-#include "gtest/gtest.h"
 #include "mlir/IR/BuiltinOps.h"
 #include "mlir/IR/Diagnostics.h"
 #include "mlir/IR/MLIRContext.h"
 #include "mlir/Parser/Parser.h"
 #include "llvm/Support/raw_ostream.h"
+#include "gtest/gtest.h"
 
 #include <string>
 #include <vector>
@@ -15,7 +15,7 @@
 namespace {
 
 class DialectTest : public ::testing::Test {
- protected:
+protected:
   void SetUp() override {
     context_.getOrLoadDialect<tgvc::TGVCDialect>();
     context_.allowUnregisteredDialects(true);
@@ -24,12 +24,11 @@ class DialectTest : public ::testing::Test {
   // Parses `source`, collecting every diagnostic the parser emits.
   mlir::OwningOpRef<mlir::ModuleOp> Parse(llvm::StringRef source,
                                           std::vector<std::string>* diagnostics = nullptr) {
-    mlir::ScopedDiagnosticHandler handler(
-        &context_, [diagnostics](mlir::Diagnostic& diagnostic) {
-          if (diagnostics != nullptr) {
-            diagnostics->push_back(diagnostic.str());
-          }
-        });
+    mlir::ScopedDiagnosticHandler handler(&context_, [diagnostics](mlir::Diagnostic& diagnostic) {
+      if (diagnostics != nullptr) {
+        diagnostics->push_back(diagnostic.str());
+      }
+    });
     return mlir::parseSourceString<mlir::ModuleOp>(source, mlir::ParserConfig(&context_));
   }
 
@@ -57,12 +56,12 @@ TEST_F(DialectTest, TensorTypeCarriesShapeAndElementType) {
 
 TEST_F(DialectTest, TensorTypeRejectsShapesOutsideTheFrozenMatrix) {
   using tgvc::TensorType;
-  EXPECT_FALSE(TensorType::isValidShape({}));                  // rank 0
-  EXPECT_FALSE(TensorType::isValidShape({1, 1, 1, 1, 1}));     // rank 5
-  EXPECT_FALSE(TensorType::isValidShape({0, 2}));              // zero dimension
-  EXPECT_FALSE(TensorType::isValidShape({-3, 2}));             // negative dimension
-  EXPECT_FALSE(TensorType::isValidShape({4097, 4096}));        // 16 781 312 elements
-  EXPECT_TRUE(TensorType::isValidShape({4096, 4096}));         // exactly 16 777 216
+  EXPECT_FALSE(TensorType::isValidShape({}));              // rank 0
+  EXPECT_FALSE(TensorType::isValidShape({1, 1, 1, 1, 1})); // rank 5
+  EXPECT_FALSE(TensorType::isValidShape({0, 2}));          // zero dimension
+  EXPECT_FALSE(TensorType::isValidShape({-3, 2}));         // negative dimension
+  EXPECT_FALSE(TensorType::isValidShape({4097, 4096}));    // 16 781 312 elements
+  EXPECT_TRUE(TensorType::isValidShape({4096, 4096}));     // exactly 16 777 216
 }
 
 TEST_F(DialectTest, ElementCountRefusesOverflow) {
@@ -141,4 +140,4 @@ TEST_F(DialectTest, RejectsUnknownLayouts) {
   EXPECT_NE(messages.front().find("unknown layout 'weird'"), std::string::npos);
 }
 
-}  // namespace
+} // namespace

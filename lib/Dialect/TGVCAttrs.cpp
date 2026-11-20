@@ -4,10 +4,10 @@ namespace tgvc {
 
 llvm::StringRef LayoutAttr::stringify(Layout layout) {
   switch (layout) {
-    case Layout::RowMajor:
-      return "row_major";
-    case Layout::ColumnMajor:
-      return "column_major";
+  case Layout::RowMajor:
+    return "row_major";
+  case Layout::ColumnMajor:
+    return "column_major";
   }
   return "row_major";
 }
@@ -22,4 +22,4 @@ std::optional<LayoutAttr::Layout> LayoutAttr::parse(llvm::StringRef name) {
   return std::nullopt;
 }
 
-}  // namespace tgvc
+} // namespace tgvc

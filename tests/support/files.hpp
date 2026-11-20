@@ -31,8 +31,7 @@ inline std::string ReadFile(const std::filesystem::path& path) {
   return buffer.str();
 }
 
-inline std::string ReadFileOr(const std::filesystem::path& path,
-                              std::string_view fallback) {
+inline std::string ReadFileOr(const std::filesystem::path& path, std::string_view fallback) {
   std::error_code error;
   if (!std::filesystem::exists(path, error)) {
     return std::string(fallback);
@@ -50,6 +49,6 @@ inline void WriteFile(const std::filesystem::path& path, std::string_view conten
   stream << content;
 }
 
-}  // namespace tgvc::test
+} // namespace tgvc::test
 
-#endif  // TGVC_TESTS_SUPPORT_FILES_H
+#endif // TGVC_TESTS_SUPPORT_FILES_H

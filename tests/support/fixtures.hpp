@@ -34,8 +34,7 @@ inline nlohmann::json LoadFixture(std::string_view name) {
   try {
     return nlohmann::json::parse(text);
   } catch (const nlohmann::json::parse_error& error) {
-    throw std::runtime_error("fixture is not valid JSON: " + path.string() + ": " +
-                             error.what());
+    throw std::runtime_error("fixture is not valid JSON: " + path.string() + ": " + error.what());
   }
 }
 
@@ -46,10 +45,12 @@ inline nlohmann::json LoadSeedManifest() {
 // Deterministic generator with no default constructor: a randomized test has to
 // name its seed, so a failure can always be replayed from the test source.
 class Random {
- public:
+public:
   explicit Random(std::uint64_t seed) : engine_(seed) {}
 
-  std::uint64_t NextUint64() { return engine_(); }
+  std::uint64_t NextUint64() {
+    return engine_();
+  }
 
   double NextUnit() {
     return static_cast<double>(engine_()) / static_cast<double>(std::mt19937_64::max());
@@ -68,10 +69,10 @@ class Random {
     return values;
   }
 
- private:
+private:
   std::mt19937_64 engine_;
 };
 
-}  // namespace tgvc::test
+} // namespace tgvc::test
 
-#endif  // TGVC_TESTS_SUPPORT_FIXTURES_H
+#endif // TGVC_TESTS_SUPPORT_FIXTURES_H

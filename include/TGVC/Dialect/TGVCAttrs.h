@@ -16,7 +16,9 @@ struct LayoutAttrStorage : public mlir::AttributeStorage {
 
   explicit LayoutAttrStorage(uint32_t encoded) : value(encoded) {}
 
-  bool operator==(const KeyTy& key) const { return key == value; }
+  bool operator==(const KeyTy& key) const {
+    return key == value;
+  }
 
   static LayoutAttrStorage* construct(mlir::AttributeStorageAllocator& allocator,
                                       const KeyTy& key) {
@@ -26,7 +28,7 @@ struct LayoutAttrStorage : public mlir::AttributeStorage {
   uint32_t value;
 };
 
-}  // namespace detail
+} // namespace detail
 
 // Memory layout of a tensor value: `#tgvc.layout<row_major>`.
 //
@@ -34,9 +36,8 @@ struct LayoutAttrStorage : public mlir::AttributeStorage {
 // choice is explicit and a future schedule can name what it wants, rather than
 // having "row major" be an unstated assumption.
 class LayoutAttr
-    : public mlir::Attribute::AttrBase<LayoutAttr, mlir::Attribute,
-                                       detail::LayoutAttrStorage> {
- public:
+    : public mlir::Attribute::AttrBase<LayoutAttr, mlir::Attribute, detail::LayoutAttrStorage> {
+public:
   using Base::Base;
 
   static constexpr ::llvm::StringLiteral name = "tgvc.layout";
@@ -50,12 +51,14 @@ class LayoutAttr
     return Base::get(context, static_cast<uint32_t>(layout));
   }
 
-  Layout getLayout() const { return static_cast<Layout>(getImpl()->value); }
+  Layout getLayout() const {
+    return static_cast<Layout>(getImpl()->value);
+  }
 
   static llvm::StringRef stringify(Layout layout);
   static std::optional<Layout> parse(llvm::StringRef name);
 };
 
-}  // namespace tgvc
+} // namespace tgvc
 
-#endif  // TGVC_DIALECT_TGVCATTRS_H
+#endif // TGVC_DIALECT_TGVCATTRS_H

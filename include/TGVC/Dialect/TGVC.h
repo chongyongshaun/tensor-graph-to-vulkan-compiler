@@ -10,24 +10,24 @@ namespace tgvc {
 // deliberately has no representation for a dynamic dimension - such a graph is
 // unparseable rather than merely rejected later.
 class TGVCDialect : public mlir::Dialect {
- public:
+public:
   explicit TGVCDialect(mlir::MLIRContext* context);
 
-  static llvm::StringRef getDialectNamespace() { return "tgvc"; }
+  static llvm::StringRef getDialectNamespace() {
+    return "tgvc";
+  }
 
   mlir::Type parseType(mlir::DialectAsmParser& parser) const override;
   void printType(mlir::Type type, mlir::DialectAsmPrinter& printer) const override;
 
-  mlir::Attribute parseAttribute(mlir::DialectAsmParser& parser,
-                                 mlir::Type type) const override;
-  void printAttribute(mlir::Attribute attribute,
-                      mlir::DialectAsmPrinter& printer) const override;
+  mlir::Attribute parseAttribute(mlir::DialectAsmParser& parser, mlir::Type type) const override;
+  void printAttribute(mlir::Attribute attribute, mlir::DialectAsmPrinter& printer) const override;
 
- private:
+private:
   void registerTypes();
   void registerAttributes();
 };
 
-}  // namespace tgvc
+} // namespace tgvc
 
-#endif  // TGVC_DIALECT_TGVC_H
+#endif // TGVC_DIALECT_TGVC_H

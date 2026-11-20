@@ -3,7 +3,7 @@
 The dialect is the compiler's canonical form. Everything upstream of it (the JSON
 frontend, an ONNX adapter later) translates into `tgvc`, and everything downstream
 (optimisation, scheduling, bufferisation, code generation) reads `tgvc` and nothing else.
-ADR [0002](adr/0002-tgvc-dialect-as-canonical-ir.md) records why; this document records
+ADR [0002](adr/0002-custom-mlir-dialect.md) records why; this document records
 what exists today.
 
 ## The tensor type
@@ -51,11 +51,54 @@ IR instead of assumed, and so a future schedule can ask for column-major without
 change. An unknown name is rejected: `unknown layout 'weird', expected row_major or
 column_major`.
 
+## Operations
+
+Four operations exist: `tgvc.constant`, `tgvc.add`, `tgvc.mul` and `tgvc.relu`.
+
+```mlir
+module {
+  %a = tgvc.constant dense<[[1.0, 2.0], [3.0, 4.0]]> : !tgvc.tensor<2x2xf32>
+  %b = tgvc.constant dense<[[5.0, 6.0], [7.0, 8.0]]> : !tgvc.tensor<2x2xf32>
+  %sum = tgvc.add %a, %b : !tgvc.tensor<2x2xf32>
+  %product = tgvc.mul %sum, %a : !tgvc.tensor<2x2xf32>
+  %clamped = tgvc.relu %product : !tgvc.tensor<2x2xf32>
+}
+```
+
+`tgvc.constant` carries the literal *with* its type and the result type is that same type,
+so the operation cannot disagree with the value it holds: one `:` and one type, not two.
+The other three print one type too, because their operands and result are required to be
+identical — that is the frozen matrix expressed in the IR rather than in a checker nobody
+runs.
+
+The type rules are enforced by the generated verifier, not by convention:
+
+| Situation | Result |
+|---|---|
+| `2x2` + `2x3` | rejected at parse time: `requires the same type for all operands and results` |
+| a builtin `tensor<2x2xf32>` where `!tgvc.tensor` is expected | rejected: the operand constraint names the dialect type |
+| `tgvc.constant` over `tensor<2x2xf64>` | rejected: `expected element type f32, got 'f64'` |
+| `tgvc.constant` over a `0x0` or rank-5 shape | rejected by the type parser before the operation is built |
+
+**Constant folding.** Because `TensorType` implements `ShapedType`, a `DenseElementsAttr`
+can carry the dialect type directly, so folding is type-preserving and lives in the
+canonicalizer:
+
+```
+tgvc.add (const 1 2 3 4), (const 5 6 7 8)  ->  tgvc.constant 6 8 10 12
+tgvc.mul (const 1 2 3 4), (const 5 6 7 8)  ->  tgvc.constant 5 12 21 32
+tgvc.relu (const -1.5 0 2.5 -0)            ->  tgvc.constant 0 0 2.5 0
+```
+
+`RELU` maps negative values to positive zero and leaves `-0.0` as zero, matching the
+`max(x, 0)` definition in [SCOPE.md](SCOPE.md). Folding is asserted on the resulting
+numbers, not on printed text, so a printing change cannot hide a folding bug.
+
 ## What is deliberately absent
 
 | Absent | Arrives with |
 |---|---|
-| Operations (`tgvc.add`, `tgvc.matmul`, …) | TF-013 (Constant/Add/Mul/ReLU), TF-014 (MatMul/Reshape/Transpose) |
+| MatMul, Reshape, Transpose | TF-014 |
 | Shape and type inference utilities | TF-015 |
 | Passes (canonicalisation, fusion) | milestone M4 |
 | Dynamic shapes, other dtypes, sparse tensors | not in release 1.0 ([SCOPE.md](SCOPE.md)) |

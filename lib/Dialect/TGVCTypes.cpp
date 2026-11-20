@@ -29,6 +29,8 @@ bool TensorType::isValidShape(llvm::ArrayRef<int64_t> shape) {
   return count > 0 && count <= kMaxElements;
 }
 
-int64_t TensorType::getNumElements() const { return elementCount(getShape()); }
+int64_t TensorType::getNumElements() const {
+  return elementCount(getShape());
+}
 
-}  // namespace tgvc
+} // namespace tgvc

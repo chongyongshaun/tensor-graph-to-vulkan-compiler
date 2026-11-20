@@ -43,8 +43,7 @@ TEST(FixturePolicy, EveryRandomizedFixtureDeclaresItsSeed) {
 }
 
 TEST(FixturePolicy, RandomRequiresAnExplicitSeed) {
-  static_assert(!std::is_default_constructible_v<Random>,
-                "a randomized test must name its seed");
+  static_assert(!std::is_default_constructible_v<Random>, "a randomized test must name its seed");
   static_assert(std::is_constructible_v<Random, std::uint64_t>,
                 "the seed is an explicit constructor argument");
   SUCCEED();
@@ -95,4 +94,4 @@ TEST(GoldenPolicy, VersionReportMatchesItsGolden) {
   tgvc::test::golden::ExpectGolden("version_report", report.dump(2) + "\n");
 }
 
-}  // namespace
+} // namespace

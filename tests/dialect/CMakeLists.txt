@@ -1,7 +1,7 @@
 # The dialect tests build only when MLIR is available, mirroring the dialect
 # itself. They exercise the type and attribute contract directly and the
 # tgvc-opt CLI end to end.
-add_executable(tgvc_dialect_tests dialect_test.cpp)
+add_executable(tgvc_dialect_tests dialect_test.cpp ops_test.cpp)
 
 target_link_libraries(tgvc_dialect_tests
   PRIVATE
@@ -12,6 +12,8 @@ target_link_libraries(tgvc_dialect_tests
     MLIRParser
     MLIRIR
     MLIRSupport
+    MLIRPass
+    MLIRTransforms
 )
 
 target_include_directories(tgvc_dialect_tests
@@ -40,3 +42,12 @@ add_test(NAME dialect.cli_rejects_a_dynamic_dimension
 # to it would flip back and pass on the very output it is meant to reject. The
 # exact message is asserted by the gtest RejectsDynamicDimensionsWithAStaticShapeMessage.
 set_tests_properties(dialect.cli_rejects_a_dynamic_dimension PROPERTIES WILL_FAIL TRUE)
+
+add_test(NAME dialect.cli_accepts_operations
+         COMMAND ${TGVC_OPT} ${DIALECT_INPUTS}/ops.mlir)
+set_tests_properties(dialect.cli_accepts_operations PROPERTIES
+                     PASS_REGULAR_EXPRESSION "tgvc.relu")
+
+add_test(NAME dialect.cli_rejects_broadcasting
+         COMMAND ${TGVC_OPT} ${DIALECT_INPUTS}/broadcast.mlir)
+set_tests_properties(dialect.cli_rejects_broadcasting PROPERTIES WILL_FAIL TRUE)
