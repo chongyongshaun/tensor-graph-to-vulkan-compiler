@@ -60,3 +60,31 @@ def TGVC_ReluOp : TGVC_Op<"relu", [Pure, SameOperandsAndResultType]> {
   let assemblyFormat = "$input attr-dict `:` type($input)";
   let hasCanonicalizer = 1;
 }
+
+// Matrix multiplication: rank-2 only, and the inner dimensions must agree.
+def TGVC_MatMulOp : TGVC_Op<"matmul", [Pure]> {
+  let summary = "matrix multiplication of two rank-2 tensors";
+  let arguments = (ins TGVC_Tensor:$lhs, TGVC_Tensor:$rhs);
+  let results = (outs TGVC_Tensor:$result);
+  let assemblyFormat =
+      "$lhs `,` $rhs attr-dict `:` type($lhs) `,` type($rhs) `->` type($result)";
+  let hasVerifier = 1;
+}
+
+// Reshape: the element count is preserved, and one dimension may be inferred.
+def TGVC_ReshapeOp : TGVC_Op<"reshape", [Pure]> {
+  let summary = "reinterpret a tensor with another static shape";
+  let arguments = (ins TGVC_Tensor:$input);
+  let results = (outs TGVC_Tensor:$result);
+  let assemblyFormat = "$input attr-dict `:` type($input) `->` type($result)";
+  let hasVerifier = 1;
+}
+
+// Transpose: the permutation must be complete and unique.
+def TGVC_TransposeOp : TGVC_Op<"transpose", [Pure]> {
+  let summary = "permute the dimensions of a tensor";
+  let arguments = (ins TGVC_Tensor:$input, DenseI64ArrayAttr:$perm);
+  let results = (outs TGVC_Tensor:$result);
+  let assemblyFormat = "$input attr-dict `:` type($input) `->` type($result)";
+  let hasVerifier = 1;
+}

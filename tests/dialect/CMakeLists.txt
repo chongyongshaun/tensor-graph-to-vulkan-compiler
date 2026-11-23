@@ -1,7 +1,7 @@
 # The dialect tests build only when MLIR is available, mirroring the dialect
 # itself. They exercise the type and attribute contract directly and the
 # tgvc-opt CLI end to end.
-add_executable(tgvc_dialect_tests dialect_test.cpp ops_test.cpp)
+add_executable(tgvc_dialect_tests dialect_test.cpp ops_test.cpp matrix_ops_test.cpp)
 
 target_link_libraries(tgvc_dialect_tests
   PRIVATE

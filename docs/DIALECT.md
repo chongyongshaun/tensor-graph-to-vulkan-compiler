@@ -94,11 +94,30 @@ tgvc.relu (const -1.5 0 2.5 -0)            ->  tgvc.constant 0 0 2.5 0
 `max(x, 0)` definition in [SCOPE.md](SCOPE.md). Folding is asserted on the resulting
 numbers, not on printed text, so a printing change cannot hide a folding bug.
 
+### Matrix, reshape and transpose
+
+```mlir
+%c = tgvc.matmul %a, %b : !tgvc.tensor<2x3xf32>, !tgvc.tensor<3x2xf32> -> !tgvc.tensor<2x2xf32>
+%flat = tgvc.reshape %a : !tgvc.tensor<2x2xf32> -> !tgvc.tensor<4xf32>
+%t = tgvc.transpose %a {perm = array<i64: 1, 0>} : !tgvc.tensor<2x3xf32> -> !tgvc.tensor<3x2xf32>
+```
+
+These three print both sides of the arrow, because their result type is a *computed*
+shape rather than a copy of their operand's. The verifiers check the computation:
+
+| Operation | Rule | Rejection |
+|---|---|---|
+| `matmul` | rank 2 on both operands, `lhs[1] == rhs[0]`, result `lhs[0] x rhs[1]` | `inner dimensions disagree: lhs is 2x2 and rhs is 3x2` |
+| `reshape` | identical element counts, identical element type | `reshape must preserve the element count: 4 elements become 5` |
+| `transpose` | the permutation names every dimension exactly once and is in range | `the permutation must name every dimension: rank is 2 but the permutation has 1 entries` |
+
+The `-1` sentinel is a *frontend* convenience: the JSON importer resolves it before the IR
+is built, so the dialect only ever sees complete static shapes.
+
 ## What is deliberately absent
 
 | Absent | Arrives with |
 |---|---|
-| MatMul, Reshape, Transpose | TF-014 |
 | Shape and type inference utilities | TF-015 |
 | Passes (canonicalisation, fusion) | milestone M4 |
 | Dynamic shapes, other dtypes, sparse tensors | not in release 1.0 ([SCOPE.md](SCOPE.md)) |

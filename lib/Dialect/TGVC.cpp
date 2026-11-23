@@ -14,7 +14,7 @@ TGVCDialect::TGVCDialect(mlir::MLIRContext* context)
     : Dialect(getDialectNamespace(), context, mlir::TypeID::get<TGVCDialect>()) {
   registerTypes();
   registerAttributes();
-  addOperations<ConstantOp, AddOp, MulOp, ReluOp>();
+  addOperations<ConstantOp, AddOp, MulOp, ReluOp, MatMulOp, ReshapeOp, TransposeOp>();
 }
 
 void TGVCDialect::registerTypes() {
