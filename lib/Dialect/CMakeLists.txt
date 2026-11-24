@@ -10,6 +10,7 @@ add_library(tgvc_dialect STATIC
   TGVCOps.cpp
   TGVCTypes.cpp
   TGVCAttrs.cpp
+  Inference.cpp
 )
 
 add_library(TGVC::Dialect ALIAS tgvc_dialect)

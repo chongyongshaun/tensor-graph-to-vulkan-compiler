@@ -114,6 +114,24 @@ shape rather than a copy of their operand's. The verifiers check the computation
 The `-1` sentinel is a *frontend* convenience: the JSON importer resolves it before the IR
 is built, so the dialect only ever sees complete static shapes.
 
+### One implementation of each rule
+
+The rules above live in `include/TGVC/Dialect/Inference.h` as
+`checkIdenticalShapes`, `checkMatMulShape`, `checkReshapeShape` and
+`checkTransposeShape`, and the operation verifiers call them. A rule therefore exists once:
+a bug is fixed in one function, its unit test (`tests/dialect/inference_test.cpp`) covers
+every verifier that uses it, and the diagnostic text is written next to the check instead
+of at three call sites.
+
+### The dialect cannot drift from the frozen matrix
+
+`tests/dialect/conformance_test.cpp` reads `schemas/tgvc-operators-v1.json` at test time
+and compares it with the dialect: the set of registered `tgvc.*` operations must equal the
+set in the matrix, and every operator's operand and result counts must match the declared
+arity. Adding an operation without a matrix record, or a matrix record without an
+operation, fails the suite — which is the executable half of the "support matrix and
+implementation stay synchronised" requirement.
+
 ## What is deliberately absent
 
 | Absent | Arrives with |

@@ -1,5 +1,6 @@
 #include "TGVC/Dialect/TGVCOps.h"
 
+#include "TGVC/Dialect/Inference.h"
 #include "TGVC/Dialect/TGVCTypes.h"
 
 #include "mlir/IR/BuiltinAttributes.h"
@@ -141,26 +142,13 @@ LogicalResult MatMulOp::verify() {
   const auto lhs = mlir::cast<TensorType>(getLhs().getType());
   const auto rhs = mlir::cast<TensorType>(getRhs().getType());
   const auto result = mlir::cast<TensorType>(getResult().getType());
-  if (lhs.getRank() != 2 || rhs.getRank() != 2) {
-    return emitOpError("matmul takes rank-2 tensors, got rank ")
-           << lhs.getRank() << " and " << rhs.getRank();
-  }
   if (lhs.getElementType() != rhs.getElementType() ||
       lhs.getElementType() != result.getElementType()) {
     return emitOpError("operands and result must share one element type, got ")
            << lhs.getElementType() << ", " << rhs.getElementType() << " and "
            << result.getElementType();
   }
-  if (lhs.getShape()[1] != rhs.getShape()[0]) {
-    return emitOpError("inner dimensions disagree: lhs is ")
-           << lhs.getShape() << " and rhs is " << rhs.getShape();
-  }
-  const auto expected = llvm::SmallVector<int64_t, 2>{lhs.getShape()[0], rhs.getShape()[1]};
-  if (result.getShape() != llvm::ArrayRef(expected)) {
-    return emitOpError("result shape must be ")
-           << llvm::ArrayRef(expected) << ", got " << result.getShape();
-  }
-  return success();
+  return checkMatMulShape(getLoc(), lhs.getShape(), rhs.getShape(), result.getShape());
 }
 
 LogicalResult ReshapeOp::verify() {
@@ -170,41 +158,17 @@ LogicalResult ReshapeOp::verify() {
     return emitOpError("reshape must preserve the element type, got ")
            << input.getElementType() << " and " << result.getElementType();
   }
-  if (input.getNumElements() != result.getNumElements()) {
-    return emitOpError("reshape must preserve the element count: ")
-           << input.getNumElements() << " elements become " << result.getNumElements();
-  }
-  return success();
+  return checkReshapeShape(getLoc(), input.getShape(), result.getShape());
 }
 
 LogicalResult TransposeOp::verify() {
   const auto input = mlir::cast<TensorType>(getInput().getType());
   const auto result = mlir::cast<TensorType>(getResult().getType());
-  const llvm::ArrayRef<int64_t> permutation = getPerm();
-  if (static_cast<int64_t>(permutation.size()) != input.getRank()) {
-    return emitOpError("the permutation must name every dimension: rank is ")
-           << input.getRank() << " but the permutation has " << permutation.size() << " entries";
+  if (input.getElementType() != result.getElementType()) {
+    return emitOpError("transpose must preserve the element type, got ")
+           << input.getElementType() << " and " << result.getElementType();
   }
-  llvm::SmallVector<bool> seen(permutation.size(), false);
-  for (const int64_t index : permutation) {
-    if (index < 0 || index >= input.getRank()) {
-      return emitOpError("permutation entry ") << index << " is out of range";
-    }
-    if (seen[index]) {
-      return emitOpError("permutation entry ") << index << " repeats";
-    }
-    seen[index] = true;
-  }
-  llvm::SmallVector<int64_t> expected;
-  expected.reserve(permutation.size());
-  for (const int64_t index : permutation) {
-    expected.push_back(input.getShape()[index]);
-  }
-  if (llvm::ArrayRef(expected) != result.getShape()) {
-    return emitOpError("result shape must be ")
-           << llvm::ArrayRef(expected) << ", got " << result.getShape();
-  }
-  return success();
+  return checkTransposeShape(getLoc(), input.getShape(), getPerm(), result.getShape());
 }
 
 void AddOp::getCanonicalizationPatterns(RewritePatternSet& results, MLIRContext* context) {
