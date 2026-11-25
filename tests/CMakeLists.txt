@@ -26,6 +26,7 @@ set_tests_properties(build.cli_rejects_unknown_option PROPERTIES WILL_FAIL TRUE)
 add_subdirectory(smoke)
 add_subdirectory(scope)
 add_subdirectory(unit)
+add_subdirectory(target)
 add_subdirectory(fixtures)
 
 # The dialect layer exists only with MLIR, like the library it tests.

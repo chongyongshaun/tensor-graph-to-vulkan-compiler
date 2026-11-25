@@ -50,7 +50,12 @@ if(TGVC_ENABLE_SANITIZERS)
   )
 endif()
 
+# Pinned third-party dependencies are needed by the libraries, not only the
+# tests, so they are fetched before anything links them.
+include(cmake/Dependencies.cmake)
+
 add_subdirectory(lib/Support)
+add_subdirectory(lib/Target)
 
 include(cmake/MLIR.cmake)
 if(TGVC_HAVE_MLIR)
@@ -62,7 +67,6 @@ add_subdirectory(tools)
 
 include(CTest) # defines BUILD_TESTING and enables `ctest`
 if(BUILD_TESTING)
-  include(cmake/Dependencies.cmake)
   add_subdirectory(tests)
 endif()
 
@@ -76,7 +80,7 @@ if(TGVC_HAVE_MLIR)
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
   )
 endif()
-install(TARGETS tgvc_support tgvc_runtime
+install(TARGETS tgvc_support tgvc_target tgvc_runtime
   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
   FILE_SET HEADERS DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )

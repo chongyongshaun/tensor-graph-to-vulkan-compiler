@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tgvc.dev/schemas/target-profile-v1.json",
+  "title": "TGVC target profile v1",
+  "description": "Public, generic GPU constraints that a schedule may depend on. Written by hand or generated from a device query. Deliberately vendor-neutral: nothing in this schema names a manufacturer, an architecture codename, or an internal capability.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "name", "limits", "subgroup", "costs"],
+  "properties": {
+    "schema_version": {
+      "description": "Version of this schema. Readers accept the major version they implement and reject anything else, so a future reader can add fields instead of guessing at old ones.",
+      "const": "1.0.0"
+    },
+    "name": {
+      "description": "A name chosen by whoever wrote the profile. It must not name a vendor or an unreleased product.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]*$"
+    },
+    "notes": {
+      "description": "Free text for provenance: where the numbers came from.",
+      "type": "string",
+      "maxLength": 512
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_workgroup_invocations",
+        "max_workgroup_size",
+        "max_local_memory_bytes",
+        "max_storage_buffer_range"
+      ],
+      "properties": {
+        "max_workgroup_invocations": {
+          "description": "Total invocations a single workgroup may contain.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "max_workgroup_size": {
+          "description": "Largest workgroup along x, y and z.",
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1, "maximum": 1024 },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "max_local_memory_bytes": {
+          "description": "Shared memory a single workgroup may use, in bytes. Must be a power of two so a schedule never depends on an odd quantum.",
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 1048576
+        },
+        "max_storage_buffer_range": {
+          "description": "Largest binding range a storage buffer may declare, in bytes.",
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 4294967296
+        }
+      }
+    },
+    "subgroup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["supported", "min_size", "max_size"],
+      "properties": {
+        "supported": {
+          "description": "Whether the device exposes subgroup operations at all. Schedules must work when this is false.",
+          "type": "boolean"
+        },
+        "min_size": {
+          "description": "Smallest subgroup, or 0 when unsupported.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        },
+        "max_size": {
+          "description": "Largest subgroup, or 0 when unsupported. Must be a power of two when supported.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128
+        }
+      }
+    },
+    "vectorization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preferred_width"],
+      "properties": {
+        "preferred_width": {
+          "description": "Widest vector the code generator should prefer. 1 means scalar only.",
+          "enum": [1, 2, 4, 8, 16]
+        }
+      }
+    },
+    "costs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dispatch_overhead_micros", "bytes_per_microsecond", "invocation_micros"],
+      "properties": {
+        "dispatch_overhead_micros": {
+          "description": "Fixed cost of one dispatch, in microseconds. Used by the scheduler's cost model.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 10000
+        },
+        "bytes_per_microsecond": {
+          "description": "Rough memory throughput, in bytes per microsecond.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "invocation_micros": {
+          "description": "Rough cost of one invocation, in microseconds.",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+        }
+      }
+    }
+  }
+}

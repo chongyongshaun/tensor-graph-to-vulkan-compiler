@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "name": "fictional-generic-vulkan",
+  "notes": "Invented numbers for a generic Vulkan 1.2 device. Not measured on any real hardware, and deliberately not derived from one.",
+  "limits": {
+    "max_workgroup_invocations": 128,
+    "max_workgroup_size": [128, 8, 1],
+    "max_local_memory_bytes": 16384,
+    "max_storage_buffer_range": 134217728
+  },
+  "subgroup": {
+    "supported": true,
+    "min_size": 4,
+    "max_size": 32
+  },
+  "vectorization": {
+    "preferred_width": 4
+  },
+  "costs": {
+    "dispatch_overhead_micros": 12.0,
+    "bytes_per_microsecond": 260000.0,
+    "invocation_micros": 0.0004
+  }
+}
