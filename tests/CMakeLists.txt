@@ -26,6 +26,10 @@ set_tests_properties(build.cli_rejects_unknown_option PROPERTIES WILL_FAIL TRUE)
 add_subdirectory(smoke)
 add_subdirectory(scope)
 add_subdirectory(unit)
+
+if(TGVC_HAVE_VULKAN_HEADERS)
+  add_subdirectory(runtime)
+endif()
 add_subdirectory(target)
 add_subdirectory(fixtures)
 

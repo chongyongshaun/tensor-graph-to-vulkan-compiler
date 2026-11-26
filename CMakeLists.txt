@@ -57,6 +57,13 @@ include(cmake/Dependencies.cmake)
 add_subdirectory(lib/Support)
 add_subdirectory(lib/Target)
 
+# The Vulkan runtime is compiled only when its headers were fetched, matching
+# the MLIR and lit availability guards: a missing dependency skips work rather
+# than breaking the build.
+if(TGVC_HAVE_VULKAN_HEADERS)
+  add_subdirectory(lib/Vulkan)
+endif()
+
 include(cmake/MLIR.cmake)
 if(TGVC_HAVE_MLIR)
   add_subdirectory(lib/Dialect)
@@ -84,3 +91,8 @@ install(TARGETS tgvc_support tgvc_target tgvc_runtime
   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
   FILE_SET HEADERS DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
 )
+if(TGVC_HAVE_VULKAN_HEADERS)
+  install(TARGETS tgvc_vulkan
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+  )
+endif()

@@ -26,3 +26,15 @@ FetchContent_Declare(nlohmann_json
 )
 
 FetchContent_MakeAvailable(googletest nlohmann_json)
+
+# Vulkan headers only: the loader itself is dlopen'ed at run time, so a build
+# machine does not need an SDK and CI does not need a GPU to compile.
+FetchContent_Declare(vulkan_headers
+  URL      https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/v1.3.296.tar.gz
+  URL_HASH SHA256=e204e0b3c19f622d197df945737f5db913d6621830999b8578d34e80a7c90585
+  DOWNLOAD_EXTRACT_TIMESTAMP TRUE
+)
+set(VULKAN_HEADERS_ENABLE_TESTS OFF CACHE BOOL "" FORCE)
+set(VULKAN_HEADERS_ENABLE_MODULE OFF CACHE BOOL "" FORCE)
+FetchContent_MakeAvailable(vulkan_headers)
+set(TGVC_HAVE_VULKAN_HEADERS ON)

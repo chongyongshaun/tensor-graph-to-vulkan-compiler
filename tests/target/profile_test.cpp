@@ -5,9 +5,10 @@
 #include "nlohmann/json.hpp"
 #include "gtest/gtest.h"
 
+#include <algorithm>
+#include <cctype>
 #include <filesystem>
 #include <fstream>
-#include <regex>
 #include <string>
 
 namespace tgvc {
@@ -126,11 +127,19 @@ TEST_F(ProfileTest, ReportsTheFilePathWhenTheFileCannotBeRead) {
 TEST_F(ProfileTest, NamesNoVendorOrArchitecture) {
   std::ifstream stream(Fixture());
   std::string text((std::istreambuf_iterator<char>(stream)), std::istreambuf_iterator<char>());
-  const std::regex vendor(
-      R"(\b(arm|mali|adreno|qualcomm|nvidia|amd|apple|powervr|immortalis|xclipse|intel)\b)",
-      std::regex::icase);
-  EXPECT_FALSE(std::regex_search(text, vendor))
-      << "the fictional profile must not name a vendor or an architecture";
+  // A plain substring search rather than std::regex: the check must be the
+  // same on every toolchain, and libstdc++'s regex interacts badly with
+  // AddressSanitizer on GCC 13.
+  std::string lower = text;
+  std::transform(lower.begin(), lower.end(), lower.begin(), [](unsigned char character) {
+    return static_cast<char>(std::tolower(character));
+  });
+  for (const char* vendor : {"arm", "mali", "adreno", "qualcomm", "nvidia", "amd", "apple",
+                             "powervr", "immortalis", "xclipse", "intel"}) {
+    const auto hit = lower.find(vendor);
+    EXPECT_EQ(hit, std::string::npos)
+        << "the fictional profile names '" << vendor << "' at offset " << hit;
+  }
 }
 
 TEST_F(ProfileTest, EverySupportedVectorWidthIsAccepted) {
