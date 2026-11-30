@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0.0",
+  "name": "all_operators",
+  "inputs": {
+    "w": { "shape": [2, 3], "dtype": "float32" },
+    "x": { "shape": [2, 2], "dtype": "float32" }
+  },
+  "ops": [
+    { "op": "Constant", "output": "c", "shape": [2, 2], "value": [1.0, 2.0, 3.0, 4.0] },
+    { "op": "Add", "inputs": ["x", "c"], "output": "added" },
+    { "op": "Mul", "inputs": ["added", "x"], "output": "scaled" },
+    { "op": "ReLU", "inputs": ["scaled"], "output": "rect" },
+    { "op": "MatMul", "inputs": ["rect", "w"], "output": "prod" },
+    { "op": "Transpose", "inputs": ["prod"], "output": "t", "perm": [1, 0] },
+    { "op": "Reshape", "inputs": ["t"], "output": "flat", "shape": [6] }
+  ],
+  "outputs": ["flat"]
+}

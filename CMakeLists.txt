@@ -67,6 +67,7 @@ endif()
 include(cmake/MLIR.cmake)
 if(TGVC_HAVE_MLIR)
   add_subdirectory(lib/Dialect)
+  add_subdirectory(lib/Frontend)
 endif()
 
 add_subdirectory(runtime)

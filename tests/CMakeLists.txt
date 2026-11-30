@@ -36,6 +36,7 @@ add_subdirectory(fixtures)
 # The dialect layer exists only with MLIR, like the library it tests.
 if(TGVC_HAVE_MLIR)
   add_subdirectory(dialect)
+  add_subdirectory(frontend)
 else()
   message(STATUS "MLIR not found: the dialect tests are not registered (pass -DMLIR_DIR=...)")
 endif()

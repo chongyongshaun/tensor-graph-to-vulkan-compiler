@@ -1,0 +1,180 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tgvc.example/schemas/tgvc-graph-v1.json",
+  "title": "TGVC canonical graph v1",
+  "description": "Serialized tensor graph accepted by the TGVC frontend. Static shapes only; broadcasting is not part of the frozen matrix.",
+  "type": "object",
+  "required": ["schema_version", "name", "inputs", "ops", "outputs"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0.0",
+      "description": "Schema version of this graph document."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable graph identifier, used as the module symbol name."
+    },
+    "seed": {
+      "type": "integer",
+      "description": "Optional seed for deterministic input generation in tests."
+    },
+    "inputs": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": { "$ref": "#/$defs/tensor" },
+      "description": "Named graph inputs. Every value is a static float32 tensor."
+    },
+    "ops": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/operation" },
+      "description": "Operations in topological order."
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Tensor names returned by the graph."
+    }
+  },
+  "$defs": {
+    "shape": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": { "type": "integer", "minimum": 1 },
+      "description": "Rank 1 to 4, every dimension a positive integer literal."
+    },
+    "reshapeShape": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 4,
+      "items": {
+        "oneOf": [
+          { "type": "integer", "minimum": 1 },
+          { "const": -1 }
+        ]
+      },
+      "description": "At most one dimension may be -1 and is inferred from the element count."
+    },
+    "tensor": {
+      "type": "object",
+      "required": ["shape", "dtype"],
+      "additionalProperties": false,
+      "properties": {
+        "shape": { "$ref": "#/$defs/shape" },
+        "dtype": { "const": "float32" }
+      }
+    },
+    "constant": {
+      "type": "object",
+      "required": ["op", "output", "shape", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "Constant" },
+        "output": { "type": "string", "minLength": 1 },
+        "shape": { "$ref": "#/$defs/shape" },
+        "value": {
+          "type": "array",
+          "items": { "type": "number" },
+          "description": "Row-major literal; the count must equal the product of shape."
+        }
+      }
+    },
+    "binaryElementwise": {
+      "type": "object",
+      "required": ["op", "inputs", "output"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "enum": ["Add", "Mul"] },
+        "inputs": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "output": { "type": "string", "minLength": 1 }
+      }
+    },
+    "matmul": {
+      "type": "object",
+      "required": ["op", "inputs", "output"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "MatMul" },
+        "inputs": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "output": { "type": "string", "minLength": 1 }
+      }
+    },
+    "relu": {
+      "type": "object",
+      "required": ["op", "inputs", "output"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "ReLU" },
+        "inputs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "output": { "type": "string", "minLength": 1 }
+      }
+    },
+    "reshape": {
+      "type": "object",
+      "required": ["op", "inputs", "output", "shape"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "Reshape" },
+        "inputs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "output": { "type": "string", "minLength": 1 },
+        "shape": { "$ref": "#/$defs/reshapeShape" }
+      }
+    },
+    "transpose": {
+      "type": "object",
+      "required": ["op", "inputs", "output", "perm"],
+      "additionalProperties": false,
+      "properties": {
+        "op": { "const": "Transpose" },
+        "inputs": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "output": { "type": "string", "minLength": 1 },
+        "perm": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": { "type": "integer", "minimum": 0 },
+          "description": "Complete unique permutation of the input dimensions."
+        }
+      }
+    },
+    "operation": {
+      "oneOf": [
+        { "$ref": "#/$defs/constant" },
+        { "$ref": "#/$defs/binaryElementwise" },
+        { "$ref": "#/$defs/matmul" },
+        { "$ref": "#/$defs/relu" },
+        { "$ref": "#/$defs/reshape" },
+        { "$ref": "#/$defs/transpose" }
+      ]
+    }
+  }
+}
