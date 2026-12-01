@@ -5,6 +5,7 @@ target_link_libraries(tgvc-opt
     tgvc_warnings
     tgvc_sanitizers
     TGVC::Dialect
+    TGVC::Frontend
     MLIRParser
     MLIRIR
     MLIRSupport

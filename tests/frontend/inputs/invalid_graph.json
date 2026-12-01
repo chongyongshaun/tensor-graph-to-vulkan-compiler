@@ -1,0 +1,7 @@
+{
+  "schema_version": "1.0.0",
+  "name": "invalid_graph",
+  "inputs": { "a": { "shape": [2, 2], "dtype": "float32" } },
+  "ops": [{ "op": "Conv", "inputs": ["a"], "output": "out" }],
+  "outputs": ["out"]
+}

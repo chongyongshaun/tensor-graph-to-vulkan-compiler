@@ -1,6 +1,7 @@
 add_library(tgvc_frontend STATIC
   GraphImporter.cpp
   Diagnostics.cpp
+  SupportReport.cpp
 )
 add_library(TGVC::Frontend ALIAS tgvc_frontend)
 
