@@ -68,6 +68,7 @@ include(cmake/MLIR.cmake)
 if(TGVC_HAVE_MLIR)
   add_subdirectory(lib/Dialect)
   add_subdirectory(lib/Frontend)
+  add_subdirectory(lib/Reference)
 endif()
 
 add_subdirectory(runtime)
@@ -84,7 +85,7 @@ install(TARGETS tgvc
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 if(TGVC_HAVE_MLIR)
-  install(TARGETS tgvc-opt
+  install(TARGETS tgvc-opt tgvc-reference
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
   )
 endif()
