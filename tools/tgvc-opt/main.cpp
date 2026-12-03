@@ -1,3 +1,4 @@
+#include "TGVC/Conversion/LowerToLinalg.h"
 #include "TGVC/Dialect/TGVC.h"
 #include "TGVC/Frontend/GraphImporter.h"
 #include "TGVC/Frontend/SupportReport.h"
@@ -7,6 +8,7 @@
 #include "mlir/IR/MLIRContext.h"
 #include "mlir/IR/Verifier.h"
 #include "mlir/Parser/Parser.h"
+#include "mlir/Pass/PassManager.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/Support/CommandLine.h"
 #include "llvm/Support/InitLLVM.h"
@@ -37,6 +39,10 @@ llvm::cl::opt<bool>
 
 llvm::cl::opt<bool> supportReport("support-report",
                                   llvm::cl::desc("Print the frozen operator support report"),
+                                  llvm::cl::init(false));
+
+llvm::cl::opt<bool> lowerToLinalg("lower-to-linalg",
+                                  llvm::cl::desc("Lower TGVC operations to standard MLIR Linalg"),
                                   llvm::cl::init(false));
 
 void dumpShapeReport(mlir::ModuleOp module) {
@@ -110,6 +116,15 @@ int main(int argc, char** argv) {
   if (mlir::failed(mlir::verify(*module))) {
     llvm::errs() << "tgvc-opt: verification failed\n";
     return 1;
+  }
+
+  if (lowerToLinalg) {
+    mlir::PassManager pm(&context);
+    pm.addNestedPass<mlir::func::FuncOp>(tgvc::createLowerToLinalgPass());
+    if (mlir::failed(pm.run(module->getOperation()))) {
+      llvm::errs() << "tgvc-opt: lowering failed\n";
+      return 1;
+    }
   }
 
   if (dumpShapes) {
