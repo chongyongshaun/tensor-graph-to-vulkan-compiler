@@ -42,6 +42,6 @@ set_tests_properties(conversion.cli_lowers_add PROPERTIES
                      FAIL_REGULAR_EXPRESSION "tgvc.add")
 
 add_test(NAME conversion.cli_rejects_unlowerable_graph
-         COMMAND ${TGVC_OPT} --import-json ${CMAKE_CURRENT_SOURCE_DIR}/inputs/mul_only.json
+         COMMAND ${TGVC_OPT} --import-json ${CMAKE_CURRENT_SOURCE_DIR}/inputs/matmul_only.json
                  --lower-to-linalg)
 set_tests_properties(conversion.cli_rejects_unlowerable_graph PROPERTIES WILL_FAIL TRUE)

@@ -28,33 +28,72 @@ mlir::TypeConverter makeTypeConverter() {
   return converter;
 }
 
+template <typename OpT>
+mlir::LogicalResult lowerToGeneric(
+    OpT op, mlir::ValueRange operands, mlir::ConversionPatternRewriter& rewriter,
+    const mlir::TypeConverter* converter,
+    llvm::function_ref<mlir::Value(mlir::OpBuilder&, mlir::Location, mlir::ValueRange)> body) {
+  auto resultType = mlir::dyn_cast<mlir::RankedTensorType>(converter->convertType(op.getType()));
+  if (!resultType) {
+    return mlir::failure();
+  }
+  const auto rank = resultType.getRank();
+  llvm::SmallVector<mlir::AffineMap> maps(
+      operands.size() + 1, mlir::AffineMap::getMultiDimIdentityMap(rank, rewriter.getContext()));
+  llvm::SmallVector<mlir::utils::IteratorType> iterators(static_cast<size_t>(rank),
+                                                         mlir::utils::IteratorType::parallel);
+  auto empty = rewriter.create<mlir::tensor::EmptyOp>(op.getLoc(), resultType.getShape(),
+                                                      resultType.getElementType());
+  llvm::SmallVector<mlir::Value> outputs = {empty};
+  auto generic = rewriter.create<mlir::linalg::GenericOp>(
+      op.getLoc(), mlir::TypeRange{resultType}, operands, outputs, maps, iterators,
+      [&body](mlir::OpBuilder& builder, mlir::Location loc, mlir::ValueRange arguments) {
+        builder.create<mlir::linalg::YieldOp>(loc, body(builder, loc, arguments));
+      });
+  rewriter.replaceOp(op, generic.getResults());
+  return mlir::success();
+}
+
 struct AddToLinalg : public mlir::OpConversionPattern<AddOp> {
   using mlir::OpConversionPattern<AddOp>::OpConversionPattern;
 
   mlir::LogicalResult matchAndRewrite(AddOp op, OpAdaptor adaptor,
                                       mlir::ConversionPatternRewriter& rewriter) const override {
-    auto resultType =
-        mlir::dyn_cast<mlir::RankedTensorType>(getTypeConverter()->convertType(op.getType()));
-    if (!resultType) {
-      return mlir::failure();
-    }
-    const int64_t rank = resultType.getRank();
-    llvm::SmallVector<mlir::AffineMap> maps(
-        3, mlir::AffineMap::getMultiDimIdentityMap(rank, rewriter.getContext()));
-    llvm::SmallVector<mlir::utils::IteratorType> iterators(static_cast<size_t>(rank),
-                                                           mlir::utils::IteratorType::parallel);
-    auto empty = rewriter.create<mlir::tensor::EmptyOp>(op.getLoc(), resultType.getShape(),
-                                                        resultType.getElementType());
-    llvm::SmallVector<mlir::Value> inputs = {adaptor.getLhs(), adaptor.getRhs()};
-    llvm::SmallVector<mlir::Value> outputs = {empty};
-    auto generic = rewriter.create<mlir::linalg::GenericOp>(
-        op.getLoc(), mlir::TypeRange{resultType}, inputs, outputs, maps, iterators,
+    llvm::SmallVector<mlir::Value> operands = {adaptor.getLhs(), adaptor.getRhs()};
+    return lowerToGeneric(
+        op, operands, rewriter, getTypeConverter(),
         [](mlir::OpBuilder& builder, mlir::Location loc, mlir::ValueRange arguments) {
-          auto sum = builder.create<mlir::arith::AddFOp>(loc, arguments[0], arguments[1]);
-          builder.create<mlir::linalg::YieldOp>(loc, sum.getResult());
+          return builder.create<mlir::arith::AddFOp>(loc, arguments[0], arguments[1]).getResult();
         });
-    rewriter.replaceOp(op, generic.getResults());
-    return mlir::success();
+  }
+};
+
+struct MulToLinalg : public mlir::OpConversionPattern<MulOp> {
+  using mlir::OpConversionPattern<MulOp>::OpConversionPattern;
+
+  mlir::LogicalResult matchAndRewrite(MulOp op, OpAdaptor adaptor,
+                                      mlir::ConversionPatternRewriter& rewriter) const override {
+    llvm::SmallVector<mlir::Value> operands = {adaptor.getLhs(), adaptor.getRhs()};
+    return lowerToGeneric(
+        op, operands, rewriter, getTypeConverter(),
+        [](mlir::OpBuilder& builder, mlir::Location loc, mlir::ValueRange arguments) {
+          return builder.create<mlir::arith::MulFOp>(loc, arguments[0], arguments[1]).getResult();
+        });
+  }
+};
+
+struct ReluToLinalg : public mlir::OpConversionPattern<ReluOp> {
+  using mlir::OpConversionPattern<ReluOp>::OpConversionPattern;
+
+  mlir::LogicalResult matchAndRewrite(ReluOp op, OpAdaptor adaptor,
+                                      mlir::ConversionPatternRewriter& rewriter) const override {
+    llvm::SmallVector<mlir::Value> operands = {adaptor.getInput()};
+    return lowerToGeneric(
+        op, operands, rewriter, getTypeConverter(),
+        [](mlir::OpBuilder& builder, mlir::Location loc, mlir::ValueRange arguments) {
+          auto zero = builder.create<mlir::arith::ConstantOp>(loc, builder.getF32FloatAttr(0.0f));
+          return builder.create<mlir::arith::MaxNumFOp>(loc, arguments[0], zero).getResult();
+        });
   }
 };
 
@@ -84,7 +123,7 @@ struct LowerToLinalgPass
     target.addIllegalDialect<tgvc::TGVCDialect>();
 
     mlir::RewritePatternSet patterns(function.getContext());
-    patterns.add<AddToLinalg>(converter, function.getContext());
+    patterns.add<AddToLinalg, MulToLinalg, ReluToLinalg>(converter, function.getContext());
 
     if (mlir::failed(mlir::applyPartialConversion(function, target, std::move(patterns)))) {
       signalPassFailure();

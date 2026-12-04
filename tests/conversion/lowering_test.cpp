@@ -52,6 +52,53 @@ std::string mulGraph() {
   })";
 }
 
+std::string reluGraph() {
+  return R"({
+    "schema_version": "1.0.0",
+    "seed": 1,
+    "name": "relu_graph",
+    "inputs": {
+      "a": { "shape": [2, 2], "dtype": "float32" }
+    },
+    "ops": [
+      { "op": "ReLU", "inputs": ["a"], "output": "act" }
+    ],
+    "outputs": ["act"]
+  })";
+}
+
+std::string matmulGraph() {
+  return R"({
+    "schema_version": "1.0.0",
+    "seed": 1,
+    "name": "matmul_graph",
+    "inputs": {
+      "a": { "shape": [2, 2], "dtype": "float32" },
+      "b": { "shape": [2, 2], "dtype": "float32" }
+    },
+    "ops": [
+      { "op": "MatMul", "inputs": ["a", "b"], "output": "product" }
+    ],
+    "outputs": ["product"]
+  })";
+}
+
+std::string oddGraph() {
+  return R"({
+    "schema_version": "1.0.0",
+    "seed": 1,
+    "name": "odd_graph",
+    "inputs": {
+      "a": { "shape": [3, 5], "dtype": "float32" },
+      "b": { "shape": [3, 5], "dtype": "float32" }
+    },
+    "ops": [
+      { "op": "Add", "inputs": ["a", "b"], "output": "sum" }
+    ],
+    "outputs": ["sum"]
+  })";
+}
+
 class ConversionTest : public ::testing::Test {
 protected:
   mlir::MLIRContext context;
@@ -115,8 +162,81 @@ TEST_F(ConversionTest, KeepsFunctionShapeAndElementType) {
   EXPECT_EQ(function.getArgumentTypes().front(), expected);
 }
 
-TEST_F(ConversionTest, FailsWhenAnOperationCannotBeLowered) {
+TEST_F(ConversionTest, LowersMulToLinalgGeneric) {
   mlir::OwningOpRef<mlir::ModuleOp> module = import(mulGraph());
+  ASSERT_TRUE(module);
+
+  ASSERT_TRUE(mlir::succeeded(lower(*module)));
+
+  int tgvcMuls = 0;
+  int generics = 0;
+  module->walk([&](tgvc::MulOp operation) {
+    (void)operation;
+    ++tgvcMuls;
+  });
+  module->walk([&](mlir::linalg::GenericOp operation) {
+    ++generics;
+    EXPECT_EQ(operation.getIndexingMapsArray().size(), 3u);
+    for (mlir::AffineMap map : operation.getIndexingMapsArray()) {
+      EXPECT_EQ(map, mlir::AffineMap::getMultiDimIdentityMap(2, &context));
+    }
+  });
+  EXPECT_EQ(tgvcMuls, 0);
+  EXPECT_EQ(generics, 1);
+}
+
+TEST_F(ConversionTest, LowersReluToLinalgGeneric) {
+  mlir::OwningOpRef<mlir::ModuleOp> module = import(reluGraph());
+  ASSERT_TRUE(module);
+
+  ASSERT_TRUE(mlir::succeeded(lower(*module)));
+
+  int tgvcRelus = 0;
+  int generics = 0;
+  module->walk([&](tgvc::ReluOp operation) {
+    (void)operation;
+    ++tgvcRelus;
+  });
+  module->walk([&](mlir::linalg::GenericOp operation) {
+    ++generics;
+    EXPECT_EQ(operation.getIndexingMapsArray().size(), 2u);
+    EXPECT_EQ(operation.getIndexingMapsArray().front(),
+              mlir::AffineMap::getMultiDimIdentityMap(2, &context));
+  });
+  EXPECT_EQ(tgvcRelus, 0);
+  EXPECT_EQ(generics, 1);
+}
+
+TEST_F(ConversionTest, LowersOddSizedElementwise) {
+  mlir::OwningOpRef<mlir::ModuleOp> module = import(oddGraph());
+  ASSERT_TRUE(module);
+
+  ASSERT_TRUE(mlir::succeeded(lower(*module)));
+
+  int tgvcAdds = 0;
+  int generics = 0;
+  module->walk([&](tgvc::AddOp operation) {
+    (void)operation;
+    ++tgvcAdds;
+  });
+  module->walk([&](mlir::linalg::GenericOp operation) {
+    ++generics;
+    EXPECT_EQ(operation.getResultTypes().front(),
+              mlir::RankedTensorType::get({3, 5}, mlir::Float32Type::get(&context)));
+    for (mlir::AffineMap map : operation.getIndexingMapsArray()) {
+      EXPECT_EQ(map, mlir::AffineMap::getMultiDimIdentityMap(2, &context));
+    }
+    for (mlir::utils::IteratorType iterator : operation.getIteratorTypesArray()) {
+      EXPECT_EQ(iterator, mlir::utils::IteratorType::parallel);
+    }
+  });
+  EXPECT_EQ(tgvcAdds, 0);
+  EXPECT_EQ(generics, 1);
+  EXPECT_TRUE(mlir::succeeded(mlir::verify(*module)));
+}
+
+TEST_F(ConversionTest, FailsWhenAnOperationCannotBeLowered) {
+  mlir::OwningOpRef<mlir::ModuleOp> module = import(matmulGraph());
   ASSERT_TRUE(module);
 
   EXPECT_TRUE(mlir::failed(lower(*module)));

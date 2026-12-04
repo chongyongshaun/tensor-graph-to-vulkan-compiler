@@ -1,13 +1,13 @@
 {
   "schema_version": "1.0.0",
   "seed": 1,
-  "name": "mul_only",
+  "name": "matmul_only",
   "inputs": {
     "a": { "shape": [2, 2], "dtype": "float32" },
     "b": { "shape": [2, 2], "dtype": "float32" }
   },
   "ops": [
-    { "op": "Mul", "inputs": ["a", "b"], "output": "product" }
+    { "op": "MatMul", "inputs": ["a", "b"], "output": "product" }
   ],
   "outputs": ["product"]
 }
