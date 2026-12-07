@@ -1,5 +1,6 @@
 add_library(tgvc_conversion STATIC
   LowerToLinalg.cpp
+  ToSpirv.cpp
 )
 add_library(TGVC::Conversion ALIAS tgvc_conversion)
 
@@ -20,4 +21,6 @@ target_link_libraries(tgvc_conversion
     MLIRLinalgDialect
     MLIRTensorDialect
     MLIRTransforms
+    MLIRSPIRVDialect
+    MLIRSPIRVSerialization
 )

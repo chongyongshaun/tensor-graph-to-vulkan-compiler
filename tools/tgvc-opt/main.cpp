@@ -1,8 +1,10 @@
 #include "TGVC/Conversion/LowerToLinalg.h"
+#include "TGVC/Conversion/ToSpirv.h"
 #include "TGVC/Dialect/TGVC.h"
 #include "TGVC/Frontend/GraphImporter.h"
 #include "TGVC/Frontend/SupportReport.h"
 
+#include "mlir/Dialect/SPIRV/IR/SPIRVDialect.h"
 #include "mlir/Dialect/Func/IR/FuncOps.h"
 #include "mlir/IR/BuiltinOps.h"
 #include "mlir/IR/MLIRContext.h"
@@ -45,6 +47,15 @@ llvm::cl::opt<bool> lowerToLinalg("lower-to-linalg",
                                   llvm::cl::desc("Lower TGVC operations to standard MLIR Linalg"),
                                   llvm::cl::init(false));
 
+llvm::cl::opt<bool> lowerToSpirv(
+    "lower-to-spirv",
+    llvm::cl::desc("Lower an elementwise linalg kernel to a SPIR-V compute module"),
+    llvm::cl::init(false));
+
+llvm::cl::opt<std::string>
+    emitSpirv("emit-spirv", llvm::cl::desc("Serialize the SPIR-V module to a binary file"),
+               llvm::cl::value_desc("file"));
+
 void dumpShapeReport(mlir::ModuleOp module) {
   bool first = true;
   for (auto function : module.getOps<mlir::func::FuncOp>()) {
@@ -80,11 +91,12 @@ int main(int argc, char** argv) {
   }
 
   mlir::DialectRegistry registry;
-  registry.insert<tgvc::TGVCDialect, mlir::func::FuncDialect>();
+  registry.insert<tgvc::TGVCDialect, mlir::func::FuncDialect, mlir::spirv::SPIRVDialect>();
   mlir::MLIRContext context(registry);
   context.allowUnregisteredDialects(allowUnregisteredDialects);
   context.getOrLoadDialect<tgvc::TGVCDialect>();
   context.getOrLoadDialect<mlir::func::FuncDialect>();
+  context.getOrLoadDialect<mlir::spirv::SPIRVDialect>();
 
   mlir::OwningOpRef<mlir::ModuleOp> module;
   if (!importJson.empty()) {
@@ -118,11 +130,31 @@ int main(int argc, char** argv) {
     return 1;
   }
 
-  if (lowerToLinalg) {
+  if (lowerToLinalg || lowerToSpirv) {
     mlir::PassManager pm(&context);
-    pm.addNestedPass<mlir::func::FuncOp>(tgvc::createLowerToLinalgPass());
+    if (lowerToLinalg) {
+      pm.addNestedPass<mlir::func::FuncOp>(tgvc::createLowerToLinalgPass());
+    }
+    if (lowerToSpirv) {
+      pm.addPass(tgvc::createLowerToSpirvPass());
+    }
     if (mlir::failed(pm.run(module->getOperation()))) {
       llvm::errs() << "tgvc-opt: lowering failed\n";
+      return 1;
+    }
+  }
+
+  if (!emitSpirv.empty()) {
+    llvm::SmallVector<uint32_t> binary;
+    if (mlir::failed(tgvc::serializeSpirvModule(*module, binary))) {
+      llvm::errs() << "tgvc-opt: SPIR-V serialization failed\n";
+      return 1;
+    }
+    std::ofstream file(emitSpirv.getValue(), std::ios::binary);
+    file.write(reinterpret_cast<const char*>(binary.data()),
+               static_cast<std::streamsize>(binary.size() * sizeof(uint32_t)));
+    if (!file) {
+      llvm::errs() << "tgvc-opt: cannot write " << emitSpirv << '\n';
       return 1;
     }
   }
