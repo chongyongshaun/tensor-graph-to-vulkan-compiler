@@ -1,7 +1,8 @@
-# Support: small, dependency-free utilities shared by every other target.
+# Support: small utilities shared by every other target.
 
 add_library(tgvc_support STATIC
   Version.cpp
+  KernelManifest.cpp
 )
 add_library(TGVC::Support ALIAS tgvc_support)
 
@@ -12,6 +13,9 @@ target_include_directories(tgvc_support PUBLIC
 target_sources(tgvc_support PUBLIC
   FILE_SET HEADERS
   BASE_DIRS ${PROJECT_SOURCE_DIR}/include
-  FILES ${PROJECT_SOURCE_DIR}/include/TGVC/Support/Version.h
+  FILES
+    ${PROJECT_SOURCE_DIR}/include/TGVC/Support/Version.h
+    ${PROJECT_SOURCE_DIR}/include/TGVC/Support/KernelManifest.h
 )
 target_link_libraries(tgvc_support PRIVATE tgvc_warnings tgvc_sanitizers)
+target_link_libraries(tgvc_support PRIVATE nlohmann_json::nlohmann_json)

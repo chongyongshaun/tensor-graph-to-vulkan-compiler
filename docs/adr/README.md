@@ -37,6 +37,7 @@ way they enforce a failing test.
 | [0003](0003-json-first-frontend.md) | JSON is the canonical frontend; ONNX is an adapter | Accepted |
 | [0004](0004-spir-v-vulkan-target.md) | SPIR-V binaries executed on Vulkan compute queues | Accepted |
 | [0005](0005-directory-package.md) | The artifact is an inspectable directory | Accepted |
+| [0006](0006-kernel-abi.md) | Kernel manifest and binding ABI derived from the SPIR-V module | Accepted |
 
 ## Template
 

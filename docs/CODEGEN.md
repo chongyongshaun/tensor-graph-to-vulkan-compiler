@@ -66,3 +66,25 @@ tgvc-opt --import-json tests/fixtures/add_2x2.json --lower-to-linalg --lower-to-
 
 The first prints the lowered module, with the `func.func` replaced by the
 `spirv.module`. The second writes the binary that the runtime package will carry.
+
+## The kernel manifest
+
+`--emit-manifest <file>` writes the binding contract beside the binary:
+
+```sh
+tgvc-opt --import-json tests/fixtures/add_2x2.json \
+         --lower-to-linalg --lower-to-spirv \
+         --emit-spirv build/add_2x2.spv \
+         --emit-manifest build/add_2x2.manifest.json
+```
+
+The manifest is derived from the SPIR-V module rather than written by hand: entry point,
+`LocalSize`, and every `StorageBuffer` global variable with binding, descriptor set,
+element count and byte size. Buffers are sorted by `(descriptor_set, binding)` and the
+field order is fixed, so the same graph always produces the same bytes. Every buffer is
+bound to descriptor set 0; the last storage buffer is the output. The compiler validates
+the manifest before writing it, and the runtime runs the same validator before reading it,
+so a truncated or hand-edited manifest is rejected with a message instead of a crash.
+
+The schema is `schemas/kernel-manifest-v1.json`, the ADR is 0006 and the golden is
+`tests/golden/add_2x2_manifest.golden`.

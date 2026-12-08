@@ -1,4 +1,4 @@
-add_executable(tgvc_conversion_tests lowering_test.cpp spirv_test.cpp)
+add_executable(tgvc_conversion_tests lowering_test.cpp spirv_test.cpp manifest_test.cpp)
 
 target_compile_definitions(tgvc_conversion_tests PRIVATE
   TGVC_SOURCE_ROOT="${PROJECT_SOURCE_DIR}"
@@ -68,6 +68,17 @@ add_test(NAME conversion.spirv_binary_has_the_magic_word
                  -P ${CMAKE_CURRENT_SOURCE_DIR}/check_spirv.cmake)
 set_tests_properties(conversion.spirv_binary_has_the_magic_word PROPERTIES
                      DEPENDS conversion.cli_emits_spirv_binary)
+
+add_test(NAME conversion.cli_emits_manifest
+         COMMAND ${TGVC_OPT} --import-json ${PROJECT_SOURCE_DIR}/tests/fixtures/add_2x2.json
+                 --lower-to-linalg --lower-to-spirv --emit-spirv
+                 ${CMAKE_CURRENT_BINARY_DIR}/add_2x2.spv --emit-manifest
+                 ${CMAKE_CURRENT_BINARY_DIR}/add_2x2.manifest.json)
+add_test(NAME conversion.manifest_has_required_fields
+         COMMAND ${CMAKE_COMMAND} -DMANIFEST_FILE=${CMAKE_CURRENT_BINARY_DIR}/add_2x2.manifest.json
+                 -P ${CMAKE_CURRENT_SOURCE_DIR}/check_manifest.cmake)
+set_tests_properties(conversion.manifest_has_required_fields PROPERTIES
+                     DEPENDS conversion.cli_emits_manifest)
 
 find_program(TGVC_SPIRV_VAL spirv-val)
 if(TGVC_SPIRV_VAL)

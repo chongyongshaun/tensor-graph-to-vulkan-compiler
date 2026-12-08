@@ -14,6 +14,7 @@ target_include_directories(tgvc_conversion
 target_link_libraries(tgvc_conversion
   PUBLIC
     TGVC::Dialect
+    TGVC::Support
     MLIRIR
     MLIRPass
     MLIRFuncDialect

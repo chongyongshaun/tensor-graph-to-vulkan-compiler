@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://tgvc.dev/schemas/kernel-manifest-v1.json",
+  "title": "TGVC kernel manifest v1",
+  "description": "The runtime-facing description of a compiled compute kernel: what to dispatch and which buffers it binds. Emitted by the compiler, validated before execution, and independent of any compiler in-memory representation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "name",
+    "entry_point",
+    "spirv",
+    "workgroup_size",
+    "workgroups",
+    "element_count",
+    "buffers"
+  ],
+  "properties": {
+    "schema_version": {
+      "description": "Version of this manifest schema. A reader accepts the major it implements and rejects anything else.",
+      "const": "1.0.0"
+    },
+    "name": {
+      "description": "Stable kernel name: the graph name when the compiler knows it.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+    },
+    "entry_point": {
+      "description": "SPIR-V op name to dispatch.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$"
+    },
+    "spirv": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file", "version"],
+      "properties": {
+        "file": {
+          "description": "Relative path of the SPIR-V binary inside the artifact directory.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*\\.spv$"
+        },
+        "version": {
+          "description": "SPIR-V version word the module declares.",
+          "const": "1.3"
+        }
+      }
+    },
+    "workgroup_size": {
+      "description": "Local size x, y, z passed to the dispatch.",
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1, "maximum": 1024 },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "workgroups": {
+      "description": "Group count x, y, z passed to the dispatch.",
+      "type": "array",
+      "items": { "type": "integer", "minimum": 1, "maximum": 4294967295 },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "element_count": {
+      "description": "Elements in the flattened kernel domain. All buffers share this count.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 16777216
+    },
+    "buffers": {
+      "description": "Descriptor bindings in the order they are declared.",
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "role",
+          "binding",
+          "descriptor_set",
+          "element_count",
+          "size_bytes"
+        ],
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "maxLength": 64 },
+          "role": { "enum": ["input", "output"] },
+          "binding": { "type": "integer", "minimum": 0, "maximum": 65535 },
+          "descriptor_set": { "type": "integer", "minimum": 0, "maximum": 65535 },
+          "element_count": { "type": "integer", "minimum": 1, "maximum": 16777216 },
+          "size_bytes": { "type": "integer", "minimum": 4, "maximum": 67108864 }
+        }
+      }
+    }
+  }
+}

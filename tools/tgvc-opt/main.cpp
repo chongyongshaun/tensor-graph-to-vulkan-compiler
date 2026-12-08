@@ -56,6 +56,10 @@ llvm::cl::opt<std::string>
     emitSpirv("emit-spirv", llvm::cl::desc("Serialize the SPIR-V module to a binary file"),
                llvm::cl::value_desc("file"));
 
+llvm::cl::opt<std::string>
+    emitManifest("emit-manifest", llvm::cl::desc("Write the kernel manifest JSON to a file"),
+                 llvm::cl::value_desc("file"));
+
 void dumpShapeReport(mlir::ModuleOp module) {
   bool first = true;
   for (auto function : module.getOps<mlir::func::FuncOp>()) {
@@ -155,6 +159,26 @@ int main(int argc, char** argv) {
                static_cast<std::streamsize>(binary.size() * sizeof(uint32_t)));
     if (!file) {
       llvm::errs() << "tgvc-opt: cannot write " << emitSpirv << '\n';
+      return 1;
+    }
+  }
+
+  if (!emitManifest.empty()) {
+    mlir::FailureOr<tgvc::support::KernelManifest> manifest = tgvc::deriveKernelManifest(*module);
+    if (mlir::failed(manifest)) {
+      llvm::errs() << "tgvc-opt: manifest derivation failed\n";
+      return 1;
+    }
+    const std::string text = tgvc::support::writeKernelManifest(*manifest);
+    std::string error;
+    if (!tgvc::support::validateKernelManifest(text, error)) {
+      llvm::errs() << "tgvc-opt: " << error << '\n';
+      return 1;
+    }
+    std::ofstream file(emitManifest.getValue());
+    file << text;
+    if (!file) {
+      llvm::errs() << "tgvc-opt: cannot write " << emitManifest << '\n';
       return 1;
     }
   }

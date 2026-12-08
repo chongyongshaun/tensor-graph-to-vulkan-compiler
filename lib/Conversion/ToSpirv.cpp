@@ -12,6 +12,7 @@
 #include "mlir/IR/Builders.h"
 #include "mlir/IR/BuiltinOps.h"
 #include "mlir/IR/MLIRContext.h"
+#include "mlir/IR/SymbolTable.h"
 #include "mlir/IR/Verifier.h"
 #include "mlir/Target/SPIRV/Serialization.h"
 #include "llvm/ADT/DenseMap.h"
@@ -315,6 +316,101 @@ struct LowerToSpirvPass
 
 std::unique_ptr<mlir::Pass> createLowerToSpirvPass() {
   return std::make_unique<LowerToSpirvPass>();
+}
+
+mlir::FailureOr<support::KernelManifest> deriveKernelManifest(mlir::ModuleOp module) {
+  spirv::ModuleOp spirvModule;
+  module.walk([&](spirv::ModuleOp candidate) {
+    if (!spirvModule) {
+      spirvModule = candidate;
+    }
+  });
+  if (!spirvModule) {
+    module.emitError("manifest: no SPIR-V module found");
+    return mlir::failure();
+  }
+
+  support::KernelManifest manifest;
+  if (auto outerName = module->getAttrOfType<mlir::StringAttr>(mlir::SymbolTable::getSymbolAttrName())) {
+    manifest.name = outerName.getValue().str();
+  } else {
+    manifest.name = spirvModule.getSymName().value_or("kernel").str();
+  }
+
+  for (spirv::EntryPointOp entry : spirvModule.getOps<spirv::EntryPointOp>()) {
+    if (!manifest.entryPoint.empty()) {
+      entry.emitError("manifest: multiple entry points");
+      return mlir::failure();
+    }
+    manifest.entryPoint = entry.getFn().str();
+  }
+  if (manifest.entryPoint.empty()) {
+    spirvModule.emitError("manifest: no entry point");
+    return mlir::failure();
+  }
+
+  for (spirv::ExecutionModeOp mode : spirvModule.getOps<spirv::ExecutionModeOp>()) {
+    if (mode.getExecutionMode() != spirv::ExecutionMode::LocalSize) {
+      continue;
+    }
+    manifest.workgroupSize.clear();
+    for (mlir::Attribute value : mode.getValues().getValue()) {
+      if (auto integer = mlir::dyn_cast<mlir::IntegerAttr>(value)) {
+        manifest.workgroupSize.push_back(static_cast<uint32_t>(integer.getInt()));
+      }
+    }
+  }
+  if (manifest.workgroupSize.size() != 3) {
+    spirvModule.emitError("manifest: expected a LocalSize execution mode");
+    return mlir::failure();
+  }
+
+  llvm::SmallVector<spirv::GlobalVariableOp> variables;
+  spirvModule.walk([&](spirv::GlobalVariableOp variable) {
+    auto pointerType = mlir::dyn_cast<spirv::PointerType>(variable.getType());
+    if (pointerType && pointerType.getStorageClass() == spirv::StorageClass::StorageBuffer) {
+      variables.push_back(variable);
+    }
+  });
+  if (variables.size() < 2) {
+    spirvModule.emitError("manifest: expected at least one input and one output buffer");
+    return mlir::failure();
+  }
+
+  for (size_t index = 0; index < variables.size(); ++index) {
+    spirv::GlobalVariableOp variable = variables[index];
+    auto pointerType = mlir::cast<spirv::PointerType>(variable.getType());
+    auto structType = mlir::dyn_cast<spirv::StructType>(pointerType.getPointeeType());
+    if (!structType || structType.getNumElements() != 1) {
+      variable.emitError("manifest: buffer must be a struct with one array member");
+      return mlir::failure();
+    }
+    auto arrayType = mlir::dyn_cast<spirv::ArrayType>(structType.getElementType(0));
+    if (!arrayType) {
+      variable.emitError("manifest: buffer must contain an array");
+      return mlir::failure();
+    }
+    const uint64_t count = arrayType.getNumElements();
+    if (manifest.elementCount == 0) {
+      manifest.elementCount = count;
+    } else if (manifest.elementCount != count) {
+      variable.emitError("manifest: all buffers must have the same element count");
+      return mlir::failure();
+    }
+    support::KernelBuffer buffer;
+    buffer.name = variable.getSymName().str();
+    buffer.role = index + 1 == variables.size() ? "output" : "input";
+    buffer.binding = variable.getBinding().value_or(0);
+    buffer.descriptorSet = variable.getDescriptorSet().value_or(0);
+    buffer.elementCount = count;
+    buffer.sizeBytes = count * 4;
+    manifest.buffers.push_back(std::move(buffer));
+  }
+
+  const uint64_t localSize = manifest.workgroupSize[0];
+  const uint64_t groups = (manifest.elementCount + localSize - 1) / localSize;
+  manifest.workgroups = {static_cast<uint32_t>(groups), 1, 1};
+  return manifest;
 }
 
 mlir::LogicalResult serializeSpirvModule(mlir::ModuleOp module,

@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "name": "add_2x2",
+  "entry_point": "main",
+  "spirv": {
+    "file": "main.spv",
+    "version": "1.3"
+  },
+  "workgroup_size": [
+    64,
+    1,
+    1
+  ],
+  "workgroups": [
+    1,
+    1,
+    1
+  ],
+  "element_count": 4,
+  "buffers": [
+    {
+      "name": "in0",
+      "role": "input",
+      "binding": 0,
+      "descriptor_set": 0,
+      "element_count": 4,
+      "size_bytes": 16
+    },
+    {
+      "name": "in1",
+      "role": "input",
+      "binding": 1,
+      "descriptor_set": 0,
+      "element_count": 4,
+      "size_bytes": 16
+    },
+    {
+      "name": "out",
+      "role": "output",
+      "binding": 2,
+      "descriptor_set": 0,
+      "element_count": 4,
+      "size_bytes": 16
+    }
+  ]
+}
