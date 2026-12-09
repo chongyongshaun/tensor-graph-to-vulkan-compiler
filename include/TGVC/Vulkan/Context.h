@@ -69,6 +69,40 @@ public:
     return capabilities_;
   }
 
+  VkInstance instance() const {
+    return instance_;
+  }
+
+  VkPhysicalDevice physicalDevice() const {
+    return physicalDevice_;
+  }
+
+  VkDevice device() const {
+    return device_;
+  }
+
+  VkQueue queue() const {
+    return queue_;
+  }
+
+  VkCommandPool commandPool() const {
+    return commandPool_;
+  }
+
+  template <typename Function> Function resolve(const char* name) const {
+    if (getInstanceProcAddr_ == nullptr) {
+      return nullptr;
+    }
+    return reinterpret_cast<Function>(getInstanceProcAddr_(instance_, name));
+  }
+
+  template <typename Function> Function resolveDevice(const char* name) const {
+    if (getDeviceProcAddr_ == nullptr) {
+      return nullptr;
+    }
+    return reinterpret_cast<Function>(getDeviceProcAddr_(device_, name));
+  }
+
   // Live contexts, exposed so a test can assert that destruction released
   // everything: a leak shows up as a non-zero count, not as a crash later.
   static int liveContexts();
@@ -80,8 +114,12 @@ private:
 
   DeviceCapabilities capabilities_;
   VkInstance instance_ = VK_NULL_HANDLE;
+  VkPhysicalDevice physicalDevice_ = VK_NULL_HANDLE;
   VkDevice device_ = VK_NULL_HANDLE;
+  VkQueue queue_ = VK_NULL_HANDLE;
   VkCommandPool commandPool_ = VK_NULL_HANDLE;
+  PFN_vkGetInstanceProcAddr getInstanceProcAddr_ = nullptr;
+  PFN_vkGetDeviceProcAddr getDeviceProcAddr_ = nullptr;
 };
 
 } // namespace tgvc::vulkan

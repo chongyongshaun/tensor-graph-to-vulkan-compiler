@@ -7,10 +7,10 @@
 #include "mlir/Dialect/SPIRV/IR/SPIRVDialect.h"
 #include "mlir/Dialect/SPIRV/IR/SPIRVOps.h"
 #include "mlir/Dialect/SPIRV/IR/SPIRVTypes.h"
-#include "mlir/IR/BuiltinAttributes.h"
-#include "mlir/IR/BuiltinTypes.h"
 #include "mlir/IR/Builders.h"
+#include "mlir/IR/BuiltinAttributes.h"
 #include "mlir/IR/BuiltinOps.h"
+#include "mlir/IR/BuiltinTypes.h"
 #include "mlir/IR/MLIRContext.h"
 #include "mlir/IR/SymbolTable.h"
 #include "mlir/IR/Verifier.h"
@@ -111,9 +111,8 @@ mlir::LogicalResult lowerKernel(linalg::GenericOp kernel,
 
   builder.setInsertionPointAfter(function);
   std::string moduleName = function.getSymName().str() + "_kernel";
-  auto spirvModule =
-      builder.create<spirv::ModuleOp>(location, spirv::AddressingModel::Logical,
-                                      spirv::MemoryModel::GLSL450, vce, moduleName);
+  auto spirvModule = builder.create<spirv::ModuleOp>(location, spirv::AddressingModel::Logical,
+                                                     spirv::MemoryModel::GLSL450, vce, moduleName);
   builder.setInsertionPointToEnd(&spirvModule.getRegion().front());
 
   mlir::Type f32 = mlir::Float32Type::get(context);
@@ -125,23 +124,22 @@ mlir::LogicalResult lowerKernel(linalg::GenericOp kernel,
   }
 
   auto arrayType = spirv::ArrayType::get(f32, static_cast<unsigned>(count), 4u);
-  auto structType = spirv::StructType::get(llvm::ArrayRef<mlir::Type>{arrayType},
-                                           llvm::ArrayRef<uint32_t>{0u});
+  auto structType =
+      spirv::StructType::get(llvm::ArrayRef<mlir::Type>{arrayType}, llvm::ArrayRef<uint32_t>{0u});
   auto pointerType = spirv::PointerType::get(structType, spirv::StorageClass::StorageBuffer);
 
   const unsigned inputCount = kernel.getNumDpsInputs();
   mlir::SmallVector<spirv::GlobalVariableOp> buffers;
   for (unsigned index = 0; index < inputCount + 1; ++index) {
     std::string name = index < inputCount ? "in" + std::to_string(index) : "out";
-    buffers.push_back(builder.create<spirv::GlobalVariableOp>(location, pointerType, name, 0u,
-                                                              index));
+    buffers.push_back(
+        builder.create<spirv::GlobalVariableOp>(location, pointerType, name, 0u, index));
   }
 
-  auto invocationPointerType = spirv::PointerType::get(
-      mlir::VectorType::get({3}, i32), spirv::StorageClass::Input);
+  auto invocationPointerType =
+      spirv::PointerType::get(mlir::VectorType::get({3}, i32), spirv::StorageClass::Input);
   auto invocationId = builder.create<spirv::GlobalVariableOp>(
-      location, invocationPointerType, "gl_GlobalInvocationID",
-      spirv::BuiltIn::GlobalInvocationId);
+      location, invocationPointerType, "gl_GlobalInvocationID", spirv::BuiltIn::GlobalInvocationId);
 
   auto kernelFunction =
       builder.create<spirv::FuncOp>(location, "main", builder.getFunctionType({}, {}));
@@ -150,12 +148,11 @@ mlir::LogicalResult lowerKernel(linalg::GenericOp kernel,
 
   auto idAddress = builder.create<spirv::AddressOfOp>(location, invocationId);
   auto idValue = builder.create<spirv::LoadOp>(location, idAddress);
-  auto invocation = builder.create<spirv::CompositeExtractOp>(
-      location, idValue, llvm::ArrayRef<int32_t>{0});
-  auto elementCount =
-      builder.create<spirv::ConstantOp>(location, i32, builder.getI32IntegerAttr(static_cast<int32_t>(count)));
-  auto zeroIndex =
-      builder.create<spirv::ConstantOp>(location, i32, builder.getI32IntegerAttr(0));
+  auto invocation =
+      builder.create<spirv::CompositeExtractOp>(location, idValue, llvm::ArrayRef<int32_t>{0});
+  auto elementCount = builder.create<spirv::ConstantOp>(
+      location, i32, builder.getI32IntegerAttr(static_cast<int32_t>(count)));
+  auto zeroIndex = builder.create<spirv::ConstantOp>(location, i32, builder.getI32IntegerAttr(0));
   auto inBounds = builder.create<spirv::ULessThanOp>(location, invocation, elementCount);
 
   auto elementAddress = [&](mlir::OpBuilder& target, spirv::GlobalVariableOp variable) {
@@ -166,7 +163,8 @@ mlir::LogicalResult lowerKernel(linalg::GenericOp kernel,
 
   mlir::SmallVector<mlir::Value> loadedInputs;
   for (unsigned index = 0; index < inputCount; ++index) {
-    loadedInputs.push_back(builder.create<spirv::LoadOp>(location, elementAddress(builder, buffers[index])));
+    loadedInputs.push_back(
+        builder.create<spirv::LoadOp>(location, elementAddress(builder, buffers[index])));
   }
 
   bool failed = false;
@@ -191,8 +189,8 @@ mlir::LogicalResult lowerKernel(linalg::GenericOp kernel,
               fail("only float constants are supported");
               return;
             }
-            values[constant.getResult()] = thenBuilder.create<spirv::ConstantOp>(
-                location, f32, attribute);
+            values[constant.getResult()] =
+                thenBuilder.create<spirv::ConstantOp>(location, f32, attribute);
             continue;
           }
           if (auto add = mlir::dyn_cast<mlir::arith::AddFOp>(operation)) {
@@ -212,8 +210,7 @@ mlir::LogicalResult lowerKernel(linalg::GenericOp kernel,
               fail("multiply operand is not available");
               return;
             }
-            values[multiply.getResult()] =
-                thenBuilder.create<spirv::FMulOp>(location, left, right);
+            values[multiply.getResult()] = thenBuilder.create<spirv::FMulOp>(location, left, right);
             continue;
           }
           if (auto maximum = mlir::dyn_cast<mlir::arith::MaxNumFOp>(operation)) {
@@ -228,8 +225,8 @@ mlir::LogicalResult lowerKernel(linalg::GenericOp kernel,
               fail("relu operand is not available");
               return;
             }
-            mlir::Value zero = thenBuilder.create<spirv::ConstantOp>(
-                location, f32, builder.getF32FloatAttr(0.0));
+            mlir::Value zero =
+                thenBuilder.create<spirv::ConstantOp>(location, f32, builder.getF32FloatAttr(0.0));
             mlir::Value positive =
                 thenBuilder.create<spirv::FOrdGreaterThanOp>(location, input, zero);
             values[maximum.getResult()] =
@@ -246,8 +243,8 @@ mlir::LogicalResult lowerKernel(linalg::GenericOp kernel,
           yield.emitError("lower-to-spirv: kernel result is not available");
           return;
         }
-        thenBuilder.create<spirv::StoreOp>(location, elementAddress(thenBuilder, buffers[inputCount]),
-                                           yielded);
+        thenBuilder.create<spirv::StoreOp>(
+            location, elementAddress(thenBuilder, buffers[inputCount]), yielded);
         produced = true;
       },
       builder);
@@ -271,11 +268,12 @@ mlir::LogicalResult lowerKernel(linalg::GenericOp kernel,
   return mlir::success();
 }
 
-struct LowerToSpirvPass
-    : mlir::PassWrapper<LowerToSpirvPass, mlir::OperationPass<mlir::ModuleOp>> {
+struct LowerToSpirvPass : mlir::PassWrapper<LowerToSpirvPass, mlir::OperationPass<mlir::ModuleOp>> {
   MLIR_DEFINE_EXPLICIT_INTERNAL_INLINE_TYPE_ID(LowerToSpirvPass)
 
-  llvm::StringRef getArgument() const final { return "lower-to-spirv"; }
+  llvm::StringRef getArgument() const final {
+    return "lower-to-spirv";
+  }
   llvm::StringRef getDescription() const final {
     return "Lower an elementwise linalg.generic kernel to a SPIR-V compute module";
   }
@@ -331,7 +329,8 @@ mlir::FailureOr<support::KernelManifest> deriveKernelManifest(mlir::ModuleOp mod
   }
 
   support::KernelManifest manifest;
-  if (auto outerName = module->getAttrOfType<mlir::StringAttr>(mlir::SymbolTable::getSymbolAttrName())) {
+  if (auto outerName =
+          module->getAttrOfType<mlir::StringAttr>(mlir::SymbolTable::getSymbolAttrName())) {
     manifest.name = outerName.getValue().str();
   } else {
     manifest.name = spirvModule.getSymName().value_or("kernel").str();

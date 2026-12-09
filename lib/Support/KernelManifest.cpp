@@ -18,7 +18,8 @@ bool fail(std::string& error, std::string message) {
   return false;
 }
 
-bool readString(const nlohmann::json& object, const char* key, std::string& out, std::string& error) {
+bool readString(const nlohmann::json& object, const char* key, std::string& out,
+                std::string& error) {
   if (!object.contains(key) || !object.at(key).is_string()) {
     return fail(error, std::string("manifest: ") + key + " must be a string");
   }
@@ -59,12 +60,13 @@ std::string writeKernelManifest(const KernelManifest& manifest) {
   document["element_count"] = manifest.elementCount;
 
   std::vector<KernelBuffer> buffers = manifest.buffers;
-  std::stable_sort(buffers.begin(), buffers.end(), [](const KernelBuffer& left, const KernelBuffer& right) {
-    if (left.descriptorSet != right.descriptorSet) {
-      return left.descriptorSet < right.descriptorSet;
-    }
-    return left.binding < right.binding;
-  });
+  std::stable_sort(buffers.begin(), buffers.end(),
+                   [](const KernelBuffer& left, const KernelBuffer& right) {
+                     if (left.descriptorSet != right.descriptorSet) {
+                       return left.descriptorSet < right.descriptorSet;
+                     }
+                     return left.binding < right.binding;
+                   });
   Json entries = Json::array();
   for (const KernelBuffer& buffer : buffers) {
     entries.push_back(Json{{"name", buffer.name},
@@ -100,7 +102,8 @@ bool validateKernelManifest(std::string_view json, std::string& error) {
 
   std::string name;
   std::string entryPoint;
-  if (!readString(document, "name", name, error) || !readString(document, "entry_point", entryPoint, error)) {
+  if (!readString(document, "name", name, error) ||
+      !readString(document, "entry_point", entryPoint, error)) {
     return false;
   }
 
@@ -110,7 +113,8 @@ bool validateKernelManifest(std::string_view json, std::string& error) {
   const nlohmann::json& spirv = document.at("spirv");
   std::string spirvFile;
   std::string spirvVersion;
-  if (!readString(spirv, "file", spirvFile, error) || !readString(spirv, "version", spirvVersion, error)) {
+  if (!readString(spirv, "file", spirvFile, error) ||
+      !readString(spirv, "version", spirvVersion, error)) {
     return false;
   }
   if (spirvFile.size() < 4 || spirvFile.compare(spirvFile.size() - 4, 4, ".spv") != 0) {
@@ -150,7 +154,8 @@ bool validateKernelManifest(std::string_view json, std::string& error) {
     return false;
   }
 
-  if (!document.contains("buffers") || !document.at("buffers").is_array() || document.at("buffers").size() < 2) {
+  if (!document.contains("buffers") || !document.at("buffers").is_array() ||
+      document.at("buffers").size() < 2) {
     return fail(error, "manifest: buffers must contain at least an input and an output");
   }
   std::vector<std::pair<int64_t, int64_t>> bindings;
@@ -161,7 +166,8 @@ bool validateKernelManifest(std::string_view json, std::string& error) {
     }
     std::string bufferName;
     std::string role;
-    if (!readString(buffer, "name", bufferName, error) || !readString(buffer, "role", role, error)) {
+    if (!readString(buffer, "name", bufferName, error) ||
+        !readString(buffer, "role", role, error)) {
       return false;
     }
     if (role != "input" && role != "output") {
@@ -196,10 +202,43 @@ bool validateKernelManifest(std::string_view json, std::string& error) {
     return fail(error, "manifest: v1 kernels use a one-dimensional workgroup");
   }
   const int64_t expectedGroups = (elementCount + workgroupSize[0] - 1) / workgroupSize[0];
-  if (workgroups[0] != static_cast<uint32_t>(expectedGroups) || workgroups[1] != 1 || workgroups[2] != 1) {
+  if (workgroups[0] != static_cast<uint32_t>(expectedGroups) || workgroups[1] != 1 ||
+      workgroups[2] != 1) {
     return fail(error, "manifest: workgroups do not cover element_count");
   }
   return true;
+}
+
+std::optional<KernelManifest> readKernelManifest(std::string_view json, std::string& error) {
+  if (!validateKernelManifest(json, error)) {
+    return std::nullopt;
+  }
+  nlohmann::json document = nlohmann::json::parse(json.begin(), json.end());
+
+  KernelManifest manifest;
+  manifest.schemaVersion = document.at("schema_version").get<std::string>();
+  manifest.name = document.at("name").get<std::string>();
+  manifest.entryPoint = document.at("entry_point").get<std::string>();
+  manifest.spirvFile = document.at("spirv").at("file").get<std::string>();
+  manifest.spirvVersion = document.at("spirv").at("version").get<std::string>();
+  for (const auto& value : document.at("workgroup_size")) {
+    manifest.workgroupSize.push_back(value.get<std::uint32_t>());
+  }
+  for (const auto& value : document.at("workgroups")) {
+    manifest.workgroups.push_back(value.get<std::uint32_t>());
+  }
+  manifest.elementCount = document.at("element_count").get<std::uint64_t>();
+  for (const auto& entry : document.at("buffers")) {
+    KernelBuffer buffer;
+    buffer.name = entry.at("name").get<std::string>();
+    buffer.role = entry.at("role").get<std::string>();
+    buffer.binding = entry.at("binding").get<std::uint32_t>();
+    buffer.descriptorSet = entry.at("descriptor_set").get<std::uint32_t>();
+    buffer.elementCount = entry.at("element_count").get<std::uint64_t>();
+    buffer.sizeBytes = entry.at("size_bytes").get<std::uint64_t>();
+    manifest.buffers.push_back(std::move(buffer));
+  }
+  return manifest;
 }
 
 } // namespace tgvc::support

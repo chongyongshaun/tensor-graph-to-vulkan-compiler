@@ -265,10 +265,28 @@ Context::Result Context::Create(const Requirements& requirements) {
     return result;
   }
 
+  VkQueue queue = VK_NULL_HANDLE;
+  getDeviceQueue(device, queueFamily, 0, &queue);
+  if (queue == VK_NULL_HANDLE) {
+    if (destroyCommandPool != nullptr) {
+      destroyCommandPool(device, pool, nullptr);
+    }
+    if (destroyDeviceFn != nullptr) {
+      destroyDeviceFn(device, nullptr);
+    }
+    destroyInstance(instance, nullptr);
+    result.error = "vkGetDeviceQueue returned a null compute queue";
+    return result;
+  }
+
   result.context.reset(new Context());
   result.context->instance_ = instance;
+  result.context->physicalDevice_ = physical;
   result.context->device_ = device;
+  result.context->queue_ = queue;
   result.context->commandPool_ = pool;
+  result.context->getInstanceProcAddr_ = getInstanceProcAddr;
+  result.context->getDeviceProcAddr_ = getDeviceProcAddr;
   result.context->capabilities_ = records[selection.index].capabilities;
   g_liveContexts.fetch_add(1, std::memory_order_relaxed);
   return result;

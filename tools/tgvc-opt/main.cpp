@@ -4,8 +4,8 @@
 #include "TGVC/Frontend/GraphImporter.h"
 #include "TGVC/Frontend/SupportReport.h"
 
-#include "mlir/Dialect/SPIRV/IR/SPIRVDialect.h"
 #include "mlir/Dialect/Func/IR/FuncOps.h"
+#include "mlir/Dialect/SPIRV/IR/SPIRVDialect.h"
 #include "mlir/IR/BuiltinOps.h"
 #include "mlir/IR/MLIRContext.h"
 #include "mlir/IR/Verifier.h"
@@ -47,18 +47,18 @@ llvm::cl::opt<bool> lowerToLinalg("lower-to-linalg",
                                   llvm::cl::desc("Lower TGVC operations to standard MLIR Linalg"),
                                   llvm::cl::init(false));
 
-llvm::cl::opt<bool> lowerToSpirv(
-    "lower-to-spirv",
-    llvm::cl::desc("Lower an elementwise linalg kernel to a SPIR-V compute module"),
-    llvm::cl::init(false));
+llvm::cl::opt<bool>
+    lowerToSpirv("lower-to-spirv",
+                 llvm::cl::desc("Lower an elementwise linalg kernel to a SPIR-V compute module"),
+                 llvm::cl::init(false));
 
-llvm::cl::opt<std::string>
-    emitSpirv("emit-spirv", llvm::cl::desc("Serialize the SPIR-V module to a binary file"),
-               llvm::cl::value_desc("file"));
+llvm::cl::opt<std::string> emitSpirv("emit-spirv",
+                                     llvm::cl::desc("Serialize the SPIR-V module to a binary file"),
+                                     llvm::cl::value_desc("file"));
 
-llvm::cl::opt<std::string>
-    emitManifest("emit-manifest", llvm::cl::desc("Write the kernel manifest JSON to a file"),
-                 llvm::cl::value_desc("file"));
+llvm::cl::opt<std::string> emitManifest("emit-manifest",
+                                        llvm::cl::desc("Write the kernel manifest JSON to a file"),
+                                        llvm::cl::value_desc("file"));
 
 void dumpShapeReport(mlir::ModuleOp module) {
   bool first = true;

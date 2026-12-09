@@ -61,20 +61,30 @@ tests check that too — a failed construction must not leave an instance behind
 | nothing matches | the per-candidate reason from `selectDevice` |
 | no device functions | `the Vulkan instance does not expose the functions the runtime needs` |
 
-## What is missing, deliberately
+## Executing a compiled kernel
 
-No buffers, no descriptors, no pipelines, no queues in flight, no synchronisation. Those
-arrive with the first vertical slice (TF-018 onward), and they arrive *after* this foundation
-has tests that prove the handles are owned properly — retrofitting ownership onto untested
-code is how drivers get crashed by a garbage collector.
+`SingleKernelExecutor::Run` in [runtime/src/Executor.cpp](../runtime/src/Executor.cpp) takes a
+`KernelManifest`, the serialized SPIR-V words and one float vector per input buffer, and
+returns the single output vector. It uploads each input into a host-visible storage buffer,
+binds the buffers at the descriptor set and binding numbers the manifest records, records a
+compute dispatch with the manifest's workgroup grid, waits on a fence, and downloads the
+output.
+
+Every failure names the stage and the object, for example `upload: in0: vkMapMemory failed
+with VkResult -1` or `input: add_2x2: expected 2 input buffers but got 1`. Stages are
+`manifest`, `input`, `vulkan`, `allocate`, `upload`, `descriptor`, `pipeline`, `dispatch`
+and `readback`.
+
+`uploadBuffer` and `downloadBuffer` are the buffer helpers: they map the allocation, copy,
+and flush or invalidate the mapped range before returning. A partial input list or a wrong
+element count is rejected before any Vulkan object is created.
 
 ## Testing
 
-`tests/runtime/` holds two kinds of test:
-
-- unit cases over `selectDevice`, which always run;
-- integration cases that create a real instance, which `GTEST_SKIP()` with the loader's own
-  message when there is no driver or no device that satisfies the default requirements.
+`tests/runtime/` holds unit cases over `selectDevice`, which always run, and integration
+cases that create a real instance and run the Add kernel end to end. The integration cases
+`GTEST_SKIP()` with the loader's own message when there is no driver or no device that
+satisfies the default requirements.
 
 The suite is registered only when the Vulkan headers were fetched, matching the MLIR and lit
 guards: a missing dependency skips work instead of breaking the build. The integration cases

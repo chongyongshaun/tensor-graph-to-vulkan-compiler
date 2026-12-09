@@ -194,8 +194,8 @@ TEST_F(SpirvTest, GuardsEveryElementAccess) {
   int guards = 0;
   module->walk([&](mlir::spirv::ULessThanOp less) {
     ++guards;
-    auto constant = mlir::dyn_cast_or_null<mlir::spirv::ConstantOp>(
-        less.getOperand2().getDefiningOp());
+    auto constant =
+        mlir::dyn_cast_or_null<mlir::spirv::ConstantOp>(less.getOperand2().getDefiningOp());
     ASSERT_TRUE(constant);
     auto value = mlir::dyn_cast<mlir::IntegerAttr>(constant.getValue());
     ASSERT_TRUE(value);

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -43,5 +44,9 @@ std::string writeKernelManifest(const KernelManifest& manifest);
 /// Checks a manifest against the v1 contract. Returns false and fills error with
 /// the first problem found; never throws on malformed input.
 bool validateKernelManifest(std::string_view json, std::string& error);
+
+/// Validates and parses a manifest. Returns std::nullopt with error set when
+/// the document is malformed.
+std::optional<KernelManifest> readKernelManifest(std::string_view json, std::string& error);
 
 } // namespace tgvc::support
