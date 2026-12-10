@@ -20,10 +20,12 @@ ctest --test-dir build --output-on-failure
 | Fixtures and goldens | `tests/fixtures` | Determinism and the golden-test policy itself | `fixtures.` |
 | Behaviour (lit) | `tests/lit` | What the driver prints and exits with | `lit.` |
 | Python harness | `tests/python` | The same, from the harness that later hosts the NumPy oracle | `python.` |
+| End to end | `tests/e2e` | Graph JSON through compile, artifact creation, Vulkan execution and NumPy comparison | `e2e.` |
 
 lit and pytest are optional. When a tool is missing, the suite says so in the
 configure output instead of silently narrowing coverage; CTest then runs
-everything that does not need it.
+everything that does not need it. The end-to-end layer is registered only when
+MLIR and the Vulkan headers are present, and needs pytest with NumPy on the host.
 
 ## Determinism
 

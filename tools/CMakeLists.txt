@@ -8,4 +8,7 @@ if(TGVC_HAVE_MLIR)
   # the dialect it exercises.
   add_subdirectory(tgvc-opt)
   add_subdirectory(tgvc-reference)
+  if(TGVC_HAVE_VULKAN_HEADERS)
+    add_subdirectory(tgvc-run)
+  endif()
 endif()

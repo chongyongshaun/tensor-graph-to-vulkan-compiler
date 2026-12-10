@@ -79,12 +79,29 @@ and `readback`.
 and flush or invalidate the mapped range before returning. A partial input list or a wrong
 element count is rejected before any Vulkan object is created.
 
+## One command from graph to device output
+
+`tgvc-run` wires the compiler and the runtime together. It imports the graph, lowers it to
+Linalg and SPIR-V, writes `main.spv` and `manifest.json` into the artifacts directory,
+loads both back from disk, runs the kernel on the selected Vulkan device and prints the
+output buffers as JSON:
+
+```sh
+printf '{"in0": [1, 2, 3, 4], "in1": [10, 20, 30, 40]}\n' > /tmp/inputs.json
+tgvc-run --graph tests/fixtures/add_2x2.json --inputs /tmp/inputs.json --artifacts /tmp/tgvc-demo
+```
+
 ## Testing
 
 `tests/runtime/` holds unit cases over `selectDevice`, which always run, and integration
 cases that create a real instance and run the Add kernel end to end. The integration cases
 `GTEST_SKIP()` with the loader's own message when there is no driver or no device that
 satisfies the default requirements.
+
+`tests/e2e/test_add_vulkan.py` exercises the whole path through `tgvc-run`: the
+deterministic `add_2x2` fixture, Add graphs at element counts around the 64-thread
+workgroup boundary, and randomized cases with recorded seeds, all compared against NumPy.
+It skips with an explicit message when the host has no usable Vulkan device.
 
 The suite is registered only when the Vulkan headers were fetched, matching the MLIR and lit
 guards: a missing dependency skips work instead of breaking the build. The integration cases

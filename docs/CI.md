@@ -14,9 +14,26 @@ thing.
 | `build and test (asan)` | ASan and UBSan build (GCC) | `cmake --preset asan && cmake --build --preset asan && ctest --preset asan` |
 | `formatting` | `clang-format --dry-run --Werror` over every tracked C++ file | `clang-format --dry-run --Werror $(git ls-files '*.cpp' '*.h')` |
 | `documentation links` | Every relative Markdown link resolves | `bash scripts/check-docs.sh` |
+| `vulkan smoke` | Builds with MLIR and runs the `e2e.*` and `runtime.*` tests on a software Vulkan device (lavapipe) | `cmake --preset debug -DMLIR_DIR=... && ctest --preset debug -R '^(e2e\|runtime)\.'` |
 
 Every job starts with `scripts/bootstrap.sh check`, so a missing or old tool is
 reported as such instead of surfacing later as a confusing compiler error.
+
+## MLIR in CI
+
+The build-and-test jobs install MLIR from the Ubuntu 24.04 archive and pin the
+package version (`MLIR_PACKAGE_VERSION` in the workflow, currently
+`1:18.1.3-1ubuntu1`), so the dialect suite never silently drops out of CI:
+
+```sh
+sudo apt-get install -y libmlir-18-dev=1:18.1.3-1ubuntu1 \
+    mlir-18-tools=1:18.1.3-1ubuntu1 llvm-18-dev=1:18.1.3-1ubuntu1
+cmake --preset debug -DMLIR_DIR=/usr/lib/llvm-18/lib/cmake/mlir \
+    -DLLVM_DIR=/usr/lib/llvm-18/lib/cmake/llvm
+```
+
+The same configure flags are used in the Vulkan smoke job, which additionally
+installs `mesa-vulkan-drivers` for lavapipe.
 
 ## Presets
 
@@ -49,9 +66,9 @@ python3 -m venv .venv && .venv/bin/pip install "clang-format==18.1.8"
 
 ## What CI deliberately does not do
 
-- **No GPU.** The runner has no Vulkan device. Compiler-side tests run there;
-  anything needing a device is marked and skipped with an explicit reason until
-  the lavapipe job in M2 (risk R10).
+- **No hardware GPU.** The vulkan smoke job runs against lavapipe, the Mesa
+  software Vulkan device; the other jobs have no device and their Vulkan tests
+  skip with an explicit reason.
 - **No coverage gate.** A percentage gate rewards testing trivia. The evaluation
   plan measures correctness and performance, not line coverage.
 - **No dependency download inside the test step.** FetchContent runs at configure

@@ -89,6 +89,11 @@ if(TGVC_HAVE_MLIR)
   install(TARGETS tgvc-opt tgvc-reference
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
   )
+  if(TGVC_HAVE_VULKAN_HEADERS)
+    install(TARGETS tgvc-run
+      RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+    )
+  endif()
 endif()
 install(TARGETS tgvc_support tgvc_target tgvc_runtime
   ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
