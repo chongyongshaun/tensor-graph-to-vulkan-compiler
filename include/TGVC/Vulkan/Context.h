@@ -19,6 +19,11 @@ struct DeviceCapabilities {
   std::array<std::uint32_t, 3> maxWorkgroupSize{0, 0, 0};
   std::uint64_t maxLocalMemoryBytes = 0;
   std::uint64_t maxStorageBufferRange = 0;
+  std::uint32_t vendorId = 0;
+  std::uint32_t deviceId = 0;
+  std::uint32_t driverVersion = 0;
+  std::uint32_t subgroupSize = 0;
+  bool subgroupSupported = false;
 };
 
 // A candidate device, described without any Vulkan handles so that selection

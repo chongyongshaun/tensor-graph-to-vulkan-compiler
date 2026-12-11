@@ -125,6 +125,8 @@ Context::Result Context::Create(const Requirements& requirements) {
       reinterpret_cast<PFN_vkEnumeratePhysicalDevices>(resolve("vkEnumeratePhysicalDevices"));
   const auto getProperties =
       reinterpret_cast<PFN_vkGetPhysicalDeviceProperties>(resolve("vkGetPhysicalDeviceProperties"));
+  const auto getProperties2 = reinterpret_cast<PFN_vkGetPhysicalDeviceProperties2>(
+      resolve("vkGetPhysicalDeviceProperties2"));
   const auto getQueueFamilies = reinterpret_cast<PFN_vkGetPhysicalDeviceQueueFamilyProperties>(
       resolve("vkGetPhysicalDeviceQueueFamilyProperties"));
   const auto createDevice = reinterpret_cast<PFN_vkCreateDevice>(resolve("vkCreateDevice"));
@@ -198,6 +200,21 @@ Context::Result Context::Create(const Requirements& requirements) {
                                             properties.limits.maxComputeWorkGroupSize[2]};
     record.capabilities.maxLocalMemoryBytes = properties.limits.maxComputeSharedMemorySize;
     record.capabilities.maxStorageBufferRange = properties.limits.maxStorageBufferRange;
+    record.capabilities.vendorId = properties.vendorID;
+    record.capabilities.deviceId = properties.deviceID;
+    record.capabilities.driverVersion = properties.driverVersion;
+    if (getProperties2 != nullptr) {
+      VkPhysicalDeviceSubgroupProperties subgroup{};
+      subgroup.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SUBGROUP_PROPERTIES;
+      VkPhysicalDeviceProperties2 properties2{};
+      properties2.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PROPERTIES_2;
+      properties2.pNext = &subgroup;
+      getProperties2(physical, &properties2);
+      record.capabilities.subgroupSize = subgroup.subgroupSize;
+      record.capabilities.subgroupSupported =
+          subgroup.subgroupSize > 0 &&
+          (subgroup.supportedOperations & VK_SUBGROUP_FEATURE_BASIC_BIT) != 0;
+    }
     records.push_back(record);
   }
 

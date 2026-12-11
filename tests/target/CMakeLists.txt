@@ -1,6 +1,6 @@
 # The target profile model has no dependency on MLIR or on a GPU: it is a pure
 # parser plus the rules a profile has to satisfy.
-add_executable(tgvc_target_tests profile_test.cpp)
+add_executable(tgvc_target_tests profile_test.cpp device_profile_test.cpp)
 
 target_link_libraries(tgvc_target_tests
   PRIVATE

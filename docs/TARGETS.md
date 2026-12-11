@@ -71,6 +71,33 @@ Adding a profile means:
 2. Keep the `notes` field honest about where they came from.
 3. Run `ctest -R '^target\.'` — a profile that breaks a rule fails with the field name.
 
+## Generated device profiles
+
+`tgvc-target-info` queries the device the runtime would select and prints a JSON report with
+two halves: the `device` record (name, vendor and device IDs, API and driver versions, and the
+compute limits Vulkan reports) and the `profile` generated from it. The profile is always
+valid against [schemas/target-profile-v1.json](../schemas/target-profile-v1.json); values
+outside the schema's ranges are clamped, and local memory is rounded down to the largest power
+of two that fits.
+
+```sh
+tgvc-target-info --output /tmp/device-report.json
+```
+
+Vulkan cannot query every number a schedule wants. The generated profile therefore uses these
+conservative defaults, documented here so a measurement can replace them later:
+
+| Field | Default | Why |
+|---|---|---|
+| `vectorization.preferred_width` | `1` | Scalar code is always valid; wider vectors need evidence |
+| `costs.dispatch_overhead_micros` | `10.0` | Fixed dispatch overhead is not a device query |
+| `costs.bytes_per_microsecond` | `1000.0` | A deliberately low throughput estimate (1 GB/s) |
+| `costs.invocation_micros` | `0.001` | Per-invocation cost is not queryable |
+
+[targets/example-device-report-v1.json](../targets/example-device-report-v1.json) shows the
+report shape for an invented device. Its `profile` half is exactly what the generator emits
+for the `device` half, and the target tests check that they stay in step.
+
 ## What a profile is not
 
 A profile does not carry a device name, a driver version, a vendor ID, a memory heap layout,

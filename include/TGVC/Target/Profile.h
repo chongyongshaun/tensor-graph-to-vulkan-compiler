@@ -9,6 +9,8 @@
 
 #include <nlohmann/json.hpp>
 
+#include <string>
+
 namespace tgvc {
 
 // The public constraints a schedule is allowed to depend on. Deliberately
@@ -54,6 +56,10 @@ struct ProfileResult {
 
 ProfileResult parseTargetProfile(const nlohmann::json& document);
 ProfileResult loadTargetProfile(const std::filesystem::path& path);
+
+// Serializes a profile in the schema's own field order. Reading it back must
+// reproduce the same profile; tests pin that round trip.
+std::string writeTargetProfile(const TargetProfile& profile);
 
 // The widths the code generator is allowed to prefer.
 bool isSupportedVectorWidth(std::uint32_t width);

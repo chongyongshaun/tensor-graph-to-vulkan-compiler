@@ -3,6 +3,10 @@
 
 add_subdirectory(tgvc)
 
+if(TGVC_HAVE_VULKAN_HEADERS)
+  add_subdirectory(tgvc-target-info)
+endif()
+
 if(TGVC_HAVE_MLIR)
   # tgvc-opt loads, verifies and prints TGVC IR. It exists only with MLIR, like
   # the dialect it exercises.

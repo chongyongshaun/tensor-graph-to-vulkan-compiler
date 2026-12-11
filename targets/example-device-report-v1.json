@@ -1,0 +1,52 @@
+{
+  "device": {
+    "name": "example compute device",
+    "vendor_id": 4660,
+    "device_id": 22136,
+    "api_version": "1.2.0",
+    "driver_version": "1.0.0",
+    "limits": {
+      "max_workgroup_invocations": 1024,
+      "max_workgroup_size": [
+        1024,
+        1024,
+        64
+      ],
+      "max_local_memory_bytes": 32768,
+      "max_storage_buffer_range": 2147483647
+    },
+    "subgroup": {
+      "supported": true,
+      "min_size": 32,
+      "max_size": 32
+    }
+  },
+  "profile": {
+    "schema_version": "1.0.0",
+    "name": "example compute device",
+    "notes": "Generated from a Vulkan device query. vendor_id=4660, device_id=22136, api_version=1.2.0, driver_version=1.0.0. Cost coefficients are documented conservative defaults; Vulkan cannot query them.",
+    "limits": {
+      "max_workgroup_invocations": 1024,
+      "max_workgroup_size": [
+        1024,
+        1024,
+        64
+      ],
+      "max_local_memory_bytes": 32768,
+      "max_storage_buffer_range": 2147483647
+    },
+    "subgroup": {
+      "supported": true,
+      "min_size": 32,
+      "max_size": 32
+    },
+    "vectorization": {
+      "preferred_width": 1
+    },
+    "costs": {
+      "dispatch_overhead_micros": 10.0,
+      "bytes_per_microsecond": 1000.0,
+      "invocation_micros": 0.001
+    }
+  }
+}

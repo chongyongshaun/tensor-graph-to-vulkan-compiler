@@ -151,5 +151,28 @@ TEST_F(ProfileTest, EverySupportedVectorWidthIsAccepted) {
   }
 }
 
+TEST_F(ProfileTest, RoundTripsThroughSerialization) {
+  const ProfileResult loaded = loadTargetProfile(Fixture());
+  ASSERT_TRUE(loaded) << loaded.error;
+  const ProfileResult reparsed =
+      parseTargetProfile(Json::parse(writeTargetProfile(*loaded.profile)));
+  ASSERT_TRUE(reparsed) << reparsed.error;
+  const TargetProfile& before = *loaded.profile;
+  const TargetProfile& after = *reparsed.profile;
+  EXPECT_EQ(after.name, before.name);
+  EXPECT_EQ(after.notes, before.notes);
+  EXPECT_EQ(after.limits.maxInvocations, before.limits.maxInvocations);
+  EXPECT_EQ(after.limits.maxSize, before.limits.maxSize);
+  EXPECT_EQ(after.limits.maxLocalMemoryBytes, before.limits.maxLocalMemoryBytes);
+  EXPECT_EQ(after.limits.maxStorageBufferRange, before.limits.maxStorageBufferRange);
+  EXPECT_EQ(after.subgroup.supported, before.subgroup.supported);
+  EXPECT_EQ(after.subgroup.minSize, before.subgroup.minSize);
+  EXPECT_EQ(after.subgroup.maxSize, before.subgroup.maxSize);
+  EXPECT_EQ(after.preferredVectorWidth, before.preferredVectorWidth);
+  EXPECT_DOUBLE_EQ(after.costs.dispatchOverheadMicros, before.costs.dispatchOverheadMicros);
+  EXPECT_DOUBLE_EQ(after.costs.bytesPerMicrosecond, before.costs.bytesPerMicrosecond);
+  EXPECT_DOUBLE_EQ(after.costs.invocationMicros, before.costs.invocationMicros);
+}
+
 } // namespace
 } // namespace tgvc

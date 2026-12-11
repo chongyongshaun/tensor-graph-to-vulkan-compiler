@@ -298,4 +298,26 @@ ProfileResult loadTargetProfile(const std::filesystem::path& path) {
   return result;
 }
 
+std::string writeTargetProfile(const TargetProfile& profile) {
+  nlohmann::ordered_json document;
+  document["schema_version"] = "1.0.0";
+  document["name"] = profile.name;
+  if (!profile.notes.empty()) {
+    document["notes"] = profile.notes;
+  }
+  document["limits"]["max_workgroup_invocations"] = profile.limits.maxInvocations;
+  document["limits"]["max_workgroup_size"] = nlohmann::ordered_json::array(
+      {profile.limits.maxSize[0], profile.limits.maxSize[1], profile.limits.maxSize[2]});
+  document["limits"]["max_local_memory_bytes"] = profile.limits.maxLocalMemoryBytes;
+  document["limits"]["max_storage_buffer_range"] = profile.limits.maxStorageBufferRange;
+  document["subgroup"]["supported"] = profile.subgroup.supported;
+  document["subgroup"]["min_size"] = profile.subgroup.minSize;
+  document["subgroup"]["max_size"] = profile.subgroup.maxSize;
+  document["vectorization"]["preferred_width"] = profile.preferredVectorWidth;
+  document["costs"]["dispatch_overhead_micros"] = profile.costs.dispatchOverheadMicros;
+  document["costs"]["bytes_per_microsecond"] = profile.costs.bytesPerMicrosecond;
+  document["costs"]["invocation_micros"] = profile.costs.invocationMicros;
+  return document.dump(2) + "\n";
+}
+
 } // namespace tgvc

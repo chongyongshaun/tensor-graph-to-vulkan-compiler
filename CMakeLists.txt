@@ -85,6 +85,11 @@ endif()
 install(TARGETS tgvc
   RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+if(TGVC_HAVE_VULKAN_HEADERS)
+  install(TARGETS tgvc-target-info
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+  )
+endif()
 if(TGVC_HAVE_MLIR)
   install(TARGETS tgvc-opt tgvc-reference
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}

@@ -1,5 +1,6 @@
 add_library(tgvc_target STATIC
   Profile.cpp
+  DeviceProfile.cpp
 )
 
 add_library(TGVC::Target ALIAS tgvc_target)

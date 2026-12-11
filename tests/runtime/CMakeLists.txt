@@ -4,6 +4,7 @@ add_executable(tgvc_runtime_tests
   device_selection_test.cpp
   vulkan_context_test.cpp
   executor_test.cpp
+  profile_query_test.cpp
 )
 
 target_compile_definitions(tgvc_runtime_tests PRIVATE
@@ -27,6 +28,7 @@ target_link_libraries(tgvc_runtime_tests
     TGVC::Vulkan
     TGVC::Runtime
     TGVC::Support
+    TGVC::Target
     GTest::gtest_main
 )
 
