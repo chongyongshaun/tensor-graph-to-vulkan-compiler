@@ -12,8 +12,12 @@ SOURCE_ROOT = Path(__file__).resolve().parents[2]
 UNSUPPORTED_HOST_MARKERS = (
     "no Vulkan loader found",
     "the Vulkan loader does not export",
+    "the Vulkan instance does not expose",
+    "vkCreateInstance failed",
     "no Vulkan devices were enumerated",
+    "vkEnumeratePhysicalDevices failed",
     "no device satisfies the requirements",
+    "the Vulkan loader is present but no device",
 )
 
 
@@ -109,3 +113,11 @@ def test_add_random_cases_use_recorded_seeds(tmp_path: Path, seed: int) -> None:
     graph = add_graph(f"add_seed_{seed}", [element_count])
     actual, _ = run_graph(tmp_path, graph, {"in0": left.tolist(), "in1": right.tolist()})
     np.testing.assert_allclose(actual, left + right, rtol=1e-6, atol=1e-5)
+
+
+def test_missing_vulkan_driver_is_skipped(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("VK_ICD_FILENAMES", "/nonexistent/vk_icd.json")
+    monkeypatch.setenv("VK_DRIVER_FILES", "/nonexistent/vk_icd.json")
+    graph = json.loads((SOURCE_ROOT / "tests/fixtures/add_2x2.json").read_text())
+    with pytest.raises(pytest.skip.Exception):
+        run_graph(tmp_path, graph, {"in0": [1.0, 2.0, 3.0, 4.0], "in1": [10.0, 20.0, 30.0, 40.0]})
