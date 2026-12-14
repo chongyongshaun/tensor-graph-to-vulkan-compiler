@@ -26,13 +26,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install MLIR
+      - name: Install MLIR and a software Vulkan device
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             libmlir-18-dev=${MLIR_PACKAGE_VERSION} \
             mlir-18-tools=${MLIR_PACKAGE_VERSION} \
-            llvm-18-dev=${MLIR_PACKAGE_VERSION}
+            llvm-18-dev=${MLIR_PACKAGE_VERSION} \
+            mesa-vulkan-drivers libvulkan1 spirv-tools
 
       - name: Install optional tools
         run: |
@@ -88,7 +89,7 @@ jobs:
             libmlir-18-dev=${MLIR_PACKAGE_VERSION} \
             mlir-18-tools=${MLIR_PACKAGE_VERSION} \
             llvm-18-dev=${MLIR_PACKAGE_VERSION} \
-            mesa-vulkan-drivers libvulkan1
+            mesa-vulkan-drivers libvulkan1 spirv-tools
 
       - name: Install optional tools
         run: |

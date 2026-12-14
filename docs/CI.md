@@ -9,7 +9,7 @@ thing.
 
 | Job | What it does | Local equivalent |
 |---|---|---|
-| `build and test (debug)` | Configure, build and test the default preset | `cmake --preset debug && cmake --build --preset debug && ctest --preset debug` |
+| `build and test (debug)` | Configure, build and test the default preset, including the Vulkan path on lavapipe | `cmake --preset debug && cmake --build --preset debug && ctest --preset debug` |
 | `build and test (release)` | Same with optimisations; catches what `-O2` changes | `cmake --preset release && cmake --build --preset release && ctest --preset release` |
 | `build and test (asan)` | ASan and UBSan build (GCC) | `cmake --preset asan && cmake --build --preset asan && ctest --preset asan` |
 | `formatting` | `clang-format --dry-run --Werror` over every tracked C++ file | `clang-format --dry-run --Werror $(git ls-files '*.cpp' '*.h')` |
@@ -32,8 +32,10 @@ cmake --preset debug -DMLIR_DIR=/usr/lib/llvm-18/lib/cmake/mlir \
     -DLLVM_DIR=/usr/lib/llvm-18/lib/cmake/llvm
 ```
 
-The same configure flags are used in the Vulkan smoke job, which additionally
-installs `mesa-vulkan-drivers` for lavapipe.
+Every CI job installs `mesa-vulkan-drivers`, `libvulkan1` and `spirv-tools`, so
+the `e2e.*` and `runtime.*` tests run on lavapipe in all three build presets
+rather than skipping. The separate Vulkan smoke job keeps a focused,
+easy-to-read signal for that path.
 
 ## Presets
 
@@ -66,9 +68,9 @@ python3 -m venv .venv && .venv/bin/pip install "clang-format==18.1.8"
 
 ## What CI deliberately does not do
 
-- **No hardware GPU.** The vulkan smoke job runs against lavapipe, the Mesa
-  software Vulkan device; the other jobs have no device and their Vulkan tests
-  skip with an explicit reason.
+- **No hardware GPU.** Every job runs against lavapipe, the Mesa software Vulkan
+  device. The tests still skip with an explicit reason on hosts without a usable
+  driver, but CI always supplies one.
 - **No coverage gate.** A percentage gate rewards testing trivia. The evaluation
   plan measures correctness and performance, not line coverage.
 - **No dependency download inside the test step.** FetchContent runs at configure
