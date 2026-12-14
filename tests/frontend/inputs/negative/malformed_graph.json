@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "name": "negative_malformed_graph",
+  "inputs": {
+    "a": {
+      "shape": [
+        2,
+        2
+      ],
+      "dtype": "float32"
+    },
+    "b": {
+      "shape": [
+        2,
+        3
+      ],
+      "dtype": "float32"
+    }
+  },
+  "ops": [
+    {
+      "op": "Add",
+      "inputs": [
+        "a",
+        "b"
+      ],
+      "output": "sum"
+    }
+  ],
+  "outputs": [
+    "sum"
+  ]
+}

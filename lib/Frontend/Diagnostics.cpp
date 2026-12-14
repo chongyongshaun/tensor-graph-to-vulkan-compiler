@@ -20,6 +20,27 @@ std::string_view diagnosticCodeName(DiagnosticCode code) {
   return "malformed_graph";
 }
 
+std::string_view diagnosticRemediation(DiagnosticCode code) {
+  switch (code) {
+  case DiagnosticCode::UnsupportedOperator:
+    return "use one of Constant, Add, Mul, ReLU, MatMul, Reshape or Transpose, or move this "
+           "node outside the compiled region";
+  case DiagnosticCode::UnsupportedDtype:
+    return "convert the tensor or literal to float32; no other dtype is supported";
+  case DiagnosticCode::UnsupportedRank:
+    return "use a tensor of rank 1 to 4; MatMul operands must be rank 2";
+  case DiagnosticCode::DynamicDimension:
+    return "replace the dimension with a positive integer literal, or compile one specialized "
+           "graph per fixed shape";
+  case DiagnosticCode::UnsupportedAttribute:
+    return "remove the attribute or express the operation using only the fields in "
+           "schemas/tgvc-graph-v1.json";
+  case DiagnosticCode::MalformedGraph:
+    return "fix the field named above so the document matches schemas/tgvc-graph-v1.json";
+  }
+  return "fix the field named above so the document matches schemas/tgvc-graph-v1.json";
+}
+
 std::string GraphDiagnostic::toString() const {
   return formatGraphDiagnostic(code, graph, field, message);
 }
@@ -37,6 +58,9 @@ std::string formatGraphDiagnostic(DiagnosticCode code, std::string_view graph,
   }
   text += ": ";
   text += message;
+  text += " (suggestion: ";
+  text += diagnosticRemediation(code);
+  text += ")";
   return text;
 }
 

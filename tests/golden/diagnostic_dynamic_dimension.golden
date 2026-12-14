@@ -1,0 +1,1 @@
+dynamic_dimension: negative_dynamic_dimension: inputs.a.shape[0]: dynamic dimension null is not supported; use a positive integer literal (suggestion: replace the dimension with a positive integer literal, or compile one specialized graph per fixed shape)

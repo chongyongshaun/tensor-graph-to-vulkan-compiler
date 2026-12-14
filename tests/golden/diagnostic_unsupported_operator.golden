@@ -1,0 +1,1 @@
+unsupported_operator: negative_unsupported_operator: ops[0].op: operator "Conv" is not in the MVP operator set (suggestion: use one of Constant, Add, Mul, ReLU, MatMul, Reshape or Transpose, or move this node outside the compiled region)

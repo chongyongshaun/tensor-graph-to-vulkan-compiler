@@ -1,0 +1,1 @@
+unsupported_rank: negative_unsupported_rank: inputs.a.shape: tensor rank 5 is outside the supported range 1..4 (suggestion: use a tensor of rank 1 to 4; MatMul operands must be rank 2)

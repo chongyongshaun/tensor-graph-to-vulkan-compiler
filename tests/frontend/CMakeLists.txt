@@ -1,10 +1,15 @@
 add_executable(tgvc_frontend_tests
+  diagnostics_test.cpp
   importer_test.cpp
   roundtrip_test.cpp
 )
 
 target_compile_definitions(tgvc_frontend_tests PRIVATE
   TGVC_SOURCE_ROOT="${PROJECT_SOURCE_DIR}"
+)
+
+target_include_directories(tgvc_frontend_tests PRIVATE
+  ${PROJECT_SOURCE_DIR}/tests
 )
 
 target_include_directories(tgvc_frontend_tests SYSTEM PRIVATE
@@ -49,3 +54,19 @@ set_tests_properties(frontend.cli_prints_support_report PROPERTIES
 add_test(NAME frontend.cli_rejects_an_invalid_graph
          COMMAND ${TGVC_OPT} --import-json "${FRONTEND_INPUTS}/invalid_graph.json")
 set_tests_properties(frontend.cli_rejects_an_invalid_graph PROPERTIES WILL_FAIL TRUE)
+
+foreach(negative unsupported_operator unsupported_dtype unsupported_rank
+                 dynamic_dimension unsupported_attribute malformed_graph)
+  add_test(NAME frontend.cli_rejects_${negative}
+           COMMAND ${TGVC_OPT} --import-json "${FRONTEND_INPUTS}/negative/${negative}.json")
+  set_tests_properties(frontend.cli_rejects_${negative} PROPERTIES WILL_FAIL TRUE)
+endforeach()
+
+if(TARGET tgvc-run)
+  add_test(NAME frontend.negative_models_never_create_artifacts
+           COMMAND ${CMAKE_COMMAND}
+                   -DTGVC_RUN=$<TARGET_FILE:tgvc-run>
+                   -DNEGATIVE_DIR=${FRONTEND_INPUTS}/negative
+                   -DWORK_DIR=${CMAKE_CURRENT_BINARY_DIR}/negative_artifacts
+                   -P ${CMAKE_CURRENT_SOURCE_DIR}/expect_no_artifacts.cmake)
+endif()

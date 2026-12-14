@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "name": "negative_unsupported_attribute",
+  "inputs": {
+    "a": {
+      "shape": [
+        2,
+        2
+      ],
+      "dtype": "float32"
+    },
+    "b": {
+      "shape": [
+        2,
+        2
+      ],
+      "dtype": "float32"
+    }
+  },
+  "ops": [
+    {
+      "op": "Add",
+      "inputs": [
+        "a",
+        "b"
+      ],
+      "output": "sum",
+      "axis": 0
+    }
+  ],
+  "outputs": [
+    "sum"
+  ]
+}

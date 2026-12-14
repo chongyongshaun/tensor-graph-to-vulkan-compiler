@@ -19,6 +19,7 @@ enum class DiagnosticCode {
 };
 
 std::string_view diagnosticCodeName(DiagnosticCode code);
+std::string_view diagnosticRemediation(DiagnosticCode code);
 
 struct GraphDiagnostic {
   DiagnosticCode code;

@@ -1,0 +1,1 @@
+unsupported_dtype: negative_unsupported_dtype: inputs.a.dtype: element type "float16" is not supported; the frozen dtype is float32 (suggestion: convert the tensor or literal to float32; no other dtype is supported)

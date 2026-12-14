@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "name": "negative_dynamic_dimension",
+  "inputs": {
+    "a": {
+      "shape": [
+        null,
+        2
+      ],
+      "dtype": "float32"
+    }
+  },
+  "ops": [
+    {
+      "op": "ReLU",
+      "inputs": [
+        "a"
+      ],
+      "output": "out"
+    }
+  ],
+  "outputs": [
+    "out"
+  ]
+}

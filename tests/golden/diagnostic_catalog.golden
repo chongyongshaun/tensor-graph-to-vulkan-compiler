@@ -1,0 +1,6 @@
+unsupported_operator: graph: field: message (suggestion: use one of Constant, Add, Mul, ReLU, MatMul, Reshape or Transpose, or move this node outside the compiled region)
+unsupported_dtype: graph: field: message (suggestion: convert the tensor or literal to float32; no other dtype is supported)
+unsupported_rank: graph: field: message (suggestion: use a tensor of rank 1 to 4; MatMul operands must be rank 2)
+dynamic_dimension: graph: field: message (suggestion: replace the dimension with a positive integer literal, or compile one specialized graph per fixed shape)
+unsupported_attribute: graph: field: message (suggestion: remove the attribute or express the operation using only the fields in schemas/tgvc-graph-v1.json)
+malformed_graph: graph: field: message (suggestion: fix the field named above so the document matches schemas/tgvc-graph-v1.json)

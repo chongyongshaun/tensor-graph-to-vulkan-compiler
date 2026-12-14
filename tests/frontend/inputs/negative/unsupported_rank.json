@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "name": "negative_unsupported_rank",
+  "inputs": {
+    "a": {
+      "shape": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "dtype": "float32"
+    }
+  },
+  "ops": [
+    {
+      "op": "ReLU",
+      "inputs": [
+        "a"
+      ],
+      "output": "out"
+    }
+  ],
+  "outputs": [
+    "out"
+  ]
+}

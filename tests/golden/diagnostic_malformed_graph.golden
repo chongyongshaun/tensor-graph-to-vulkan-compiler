@@ -1,0 +1,1 @@
+malformed_graph: negative_malformed_graph: ops[0].inputs: operands have shapes [2, 2] and [2, 3]; elementwise broadcasting is outside the frozen matrix (suggestion: fix the field named above so the document matches schemas/tgvc-graph-v1.json)
