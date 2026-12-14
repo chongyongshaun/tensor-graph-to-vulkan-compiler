@@ -28,12 +28,17 @@ jobs:
 
       - name: Install MLIR and a software Vulkan device
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            libmlir-18-dev=${MLIR_PACKAGE_VERSION} \
-            mlir-18-tools=${MLIR_PACKAGE_VERSION} \
-            llvm-18-dev=${MLIR_PACKAGE_VERSION} \
-            mesa-vulkan-drivers libvulkan1 spirv-tools
+          for attempt in 1 2 3; do
+            if sudo apt-get update && sudo apt-get install -y --no-install-recommends \
+              libmlir-18-dev=${MLIR_PACKAGE_VERSION} \
+              mlir-18-tools=${MLIR_PACKAGE_VERSION} \
+              llvm-18-dev=${MLIR_PACKAGE_VERSION} \
+              mesa-vulkan-drivers libvulkan1 spirv-tools; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
 
       - name: Install optional tools
         run: |
@@ -84,12 +89,17 @@ jobs:
 
       - name: Install MLIR and a software Vulkan device
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            libmlir-18-dev=${MLIR_PACKAGE_VERSION} \
-            mlir-18-tools=${MLIR_PACKAGE_VERSION} \
-            llvm-18-dev=${MLIR_PACKAGE_VERSION} \
-            mesa-vulkan-drivers libvulkan1 spirv-tools
+          for attempt in 1 2 3; do
+            if sudo apt-get update && sudo apt-get install -y --no-install-recommends \
+              libmlir-18-dev=${MLIR_PACKAGE_VERSION} \
+              mlir-18-tools=${MLIR_PACKAGE_VERSION} \
+              llvm-18-dev=${MLIR_PACKAGE_VERSION} \
+              mesa-vulkan-drivers libvulkan1 spirv-tools; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
 
       - name: Install optional tools
         run: |
